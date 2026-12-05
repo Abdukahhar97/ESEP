@@ -107,6 +107,13 @@ nav#tabs button{border:0;background:none;width:56px;height:52px;display:grid;pla
 nav#tabs button:active{background:var(--soft)}
 nav#tabs svg{width:27px;height:27px}
 body.sub nav#tabs{display:none}
+body:not(.sub) .foot{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:12px}
+body:not(.sub) .scr{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+body:not(.sub) .scr:has(.foot){padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+.fab,body:not(.sub) .foot{transition:transform .25s ease,opacity .25s ease}
+body.scrolling .fab{transform:translateY(160px);opacity:0;pointer-events:none}
+body.scrolling:not(.sub) .foot{transform:translateY(120%);opacity:0;pointer-events:none}
+
 #ptr{position:fixed;top:8px;left:50%;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--bg);box-shadow:0 4px 14px rgba(0,0,0,.15);display:grid;place-items:center;z-index:30;transform:translateY(-70px);opacity:0;color:var(--g)}
 #ptr.spin svg{animation:rot .8s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
@@ -880,9 +887,12 @@ const view=()=>$('#view');
 function curS(){return ST[ST.length-1]}
 
 const THM=matchMedia('(prefers-color-scheme: dark)');
-function applyTheme(){const m=(S&&S.set&&S.set.theme)||'auto';const d=m==='dark'||(m==='auto'&&THM.matches);const r=document.documentElement;if(r.dataset.theme!==(d?'dark':'light'))r.dataset.theme=d?'dark':'light';document.querySelectorAll('meta[name=theme-color]').forEach(x=>x.content=d?'#0E1012':'#ffffff')}
+window.__setSysDark=v=>{window.__sysDark=!!v;applyTheme()};
+function sysDark(){if(AND&&AND.isNight){if(window.__sysDark===undefined){try{window.__sysDark=!!AND.isNight()}catch(e){window.__sysDark=THM.matches}}return window.__sysDark}return THM.matches}
+let lastBars=null;
+function applyTheme(){const m=(S&&S.set&&S.set.theme)||'auto';const d=m==='dark'||(m==='auto'&&sysDark());if(AND&&AND.setBars&&lastBars!==d){lastBars=d;try{AND.setBars(d)}catch(e){}}const r=document.documentElement;if(r.dataset.theme!==(d?'dark':'light'))r.dataset.theme=d?'dark':'light';document.querySelectorAll('meta[name=theme-color]').forEach(x=>x.content=d?'#0E1012':'#ffffff')}
 try{THM.addEventListener('change',applyTheme)}catch(e){THM.addListener&&THM.addListener(applyTheme)}
-function show(anim,keepY){applyTheme();
+function show(anim,keepY){applyTheme();document.body.classList.remove('scrolling');
  const s=curS();const r=SCR[s.name](s.p,s);if(!r){ST.pop();return show()}
  document.querySelectorAll('.kp').forEach(k=>k.remove());
  const sub=ST.length>1;document.body.classList.toggle('sub',sub);
@@ -1248,6 +1258,9 @@ function lock(){unlocked=false;if(document.querySelector('.pinpad'))return;const
 function setPin(){let first='';const Ly=pinPad(t('newPin'),async v=>{if(!first){first=v;return t('repeatPin')}if(v===first){S.pin=await hash(v);unlocked=true;save();render();return true}first='';return t('wrongPin')});
  const x=document.createElement('button');x.className='link';x.textContent=t('cancel');x.onclick=()=>Ly.remove();Ly.append(x)}
 
+
+/* ---------- hide add buttons while the list is scrolling ---------- */
+{let st=0,ut=0;const u=()=>ut=Date.now();addEventListener('touchmove',u,{passive:true});addEventListener('wheel',u,{passive:true});addEventListener('scroll',()=>{if(document.body.classList.contains('sub')||Date.now()-ut>1500)return;document.body.classList.add('scrolling');clearTimeout(st);st=setTimeout(()=>document.body.classList.remove('scrolling'),350)},{passive:true})}
 /* ---------- gestures: swipe from the left edge to go back, pull down to refresh ---------- */
 {let sx=0,sy=0,mode='',dx=0,dy=0;const P=$('#ptr');
  addEventListener('touchstart',e=>{if($('#ov')||$('.pinpad')||$('.kp:not([hidden])'))return;const tt=e.touches[0];sx=tt.clientX;sy=tt.clientY;dx=dy=0;mode=(ST.length>1&&sx<28)?'back':(ST.length===1&&scrollY<=0)?'pull':''},{passive:true});
