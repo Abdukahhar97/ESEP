@@ -1,0 +1,21 @@
+Esep for iPhone: put it online once with GitHub Pages (free), then add it to the iPhone home screen.
+
+1. On your Mac, go to github.com and create a free account (Sign up).
+2. Click "+" (top right) > New repository. Name: esep. Choose Public. Click "Create repository".
+3. On the new page click "uploading an existing file". Drag in ALL files from this folder
+   (index.html, manifest.webmanifest, sw.js, icon-180.png, icon-192.png, icon-512.png). Click "Commit changes".
+4. Open Settings > Pages. Under "Build and deployment" choose Source: "Deploy from a branch",
+   Branch: "main" and "/ (root)". Click Save.
+5. Wait 1-2 minutes. Your address is:  https://YOUR-USERNAME.github.io/esep/
+6. On the iPhone (anywhere in the world): open that address in Safari > Share button > "Add to Home Screen" > Add.
+   Always open Esep from the home-screen icon.
+
+Optional on the iPhone:
+- Contacts list inside Esep: Settings > Apps > Safari > Advanced > Feature Flags > turn on "Contact Picker API".
+- Face ID: in Esep, Profile > Security > Set PIN, then turn on "Unlock with fingerprint or face".
+- Reminders: Profile > Reminders > "Add reminders to iPhone Calendar".
+- Move records from the Android app: on Android, Profile > Sync and backup > Download backup (.zip);
+  send the file to the iPhone; in Esep on the iPhone, Profile > Sync and backup > Restore from backup file.
+
+Privacy: GitHub only holds the app itself. Your records, photos and voice notes stay on the iPhone and are never uploaded.
+To update the app later, upload the new index.html the same way (step 3).

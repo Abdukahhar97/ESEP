@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Esep">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Esep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped shop app: calm, white, one hand on the counter
+   IDEA: the shopkeeper's notebook turned into a clean phone app (Sano-like clarity)
+   PICTURE: the working screens themselves; big titles, roomy rows, money in colour
+   COLOUR and TYPE: white ground, mint green action colour, red for money out; Golos Text
+   LAYOUT: full-screen pages that slide, icon-only tab bar, sticky actions at the bottom */
+:root{color-scheme:light;--g:#0BBF7F;--gt:#07965F;--gs:#E6F8F0;--r:#E9534A;--rs:#FDECEB;--ink:#121417;--mut:#868B94;--line:#EDEFF2;--soft:#F4F5F7;--bg:#fff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Golos Text",system-ui,-apple-system,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--gt)}.neg{color:var(--r)}.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{max-width:640px;margin:0 auto;position:relative}
+.scr{min-height:100vh;background:var(--bg);padding-bottom:calc(110px + env(safe-area-inset-bottom));will-change:transform}
+.scr.in{animation:sin .3s cubic-bezier(.2,.8,.2,1)}
+.scr.out{animation:sout .26s ease-out}
+@keyframes sin{from{transform:translateX(100%)}}
+@keyframes sout{from{transform:translateX(-22%);opacity:.5}}
+.rh{padding:16px 20px 4px}
+.rh h1{font-size:34px;line-height:1.1;font-weight:800;margin:6px 0 0;letter-spacing:-.4px}
+.bar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;height:58px;padding:0 6px}
+.bar .bk{justify-self:start;display:flex;align-items:center;gap:2px;border:0;background:none;font-size:18px;min-height:48px;padding:0 10px}
+.bar b{font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+.bar .end{justify-self:end;display:flex}
+.ib{border:0;background:none;width:48px;height:48px;display:grid;place-items:center;border-radius:50%}
+.ib:active{background:var(--soft)}
+.h2{font-size:28px;font-weight:800;line-height:1.15;margin:4px 20px 12px;letter-spacing:-.3px}
+.sec{font-size:13px;font-weight:600;color:var(--mut);text-transform:none;margin:22px 20px 6px}
+.gap{height:10px;background:var(--soft);margin:14px 0}
+.bizchip{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--soft);border-radius:99px;min-height:36px;padding:0 14px;font-size:15px;font-weight:600;max-width:100%}
+.bizchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:14px 20px 6px}
+.sum>div{border-radius:20px;padding:14px 16px}
+.sum .a{background:var(--gs)}.sum .b{background:var(--rs)}
+.sum span{font-size:14px;color:#4c5560}
+.sum b{display:block;font-size:clamp(18px,5.4vw,23px);font-weight:800;line-height:1.25;margin-top:2px}
+.sum b.many{font-size:16px}
+.srch{position:relative;margin:12px 20px 4px;display:flex;gap:10px;align-items:center}
+.srch input{flex:1;min-height:50px;border:0;background:var(--soft);border-radius:14px;padding:0 14px 0 46px;font-size:16px}
+.srch>svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none}
+.srch .ib{background:var(--soft);border-radius:14px;width:50px;height:50px;position:relative}
+.srch .ib.on{background:var(--g);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 20px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;background:var(--soft);border-radius:99px;min-height:40px;padding:0 16px;font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--g);color:#fff}
+.chip i{font-style:normal;font-size:12px;font-weight:700;background:#fff;color:var(--ink);border-radius:99px;padding:0 7px;min-width:20px;text-align:center}
+.list{margin:0 20px}
+.row{display:flex;align-items:center;gap:14px;padding:12px 0;border:0;border-bottom:1px solid var(--line);width:100%;background:none;text-align:left;min-height:70px}
+.row:last-child{border-bottom:0}
+.av{width:48px;height:48px;flex:none;border-radius:50%;background:var(--gs);color:var(--gt);display:grid;place-items:center;font-weight:700;font-size:18px;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.sm{width:40px;height:40px;font-size:16px}
+.av.out{background:var(--rs);color:var(--r)}
+.mid{flex:1}
+.mid b{display:block;font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mid small{display:block;font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.amt{text-align:right;font-weight:700;font-size:16px;line-height:1.3}
+.amt small{display:block;font-weight:500;font-size:13px;color:var(--mut)}
+.day{display:flex;justify-content:space-between;gap:10px;padding:14px 20px 6px;font-size:14px;font-weight:600;color:var(--mut)}
+.empty{text-align:center;padding:40px 30px;color:var(--mut)}
+.empty svg{display:block;margin:0 auto 14px}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--mut)}
+.badge.warn{background:var(--rs);color:var(--r)}.badge.ok{background:var(--gs);color:var(--gt)}
+.note{margin:10px 20px;font-size:14px;color:var(--mut)}
+.link{background:none;border:0;color:var(--gt);font-weight:600;min-height:44px;padding:0;font-size:16px}
+.clip{display:inline-flex;align-items:center;gap:2px;color:var(--mut);font-weight:500}
+.fab{position:fixed;right:max(20px,calc(50vw - 300px));bottom:calc(86px + env(safe-area-inset-bottom));background:var(--g);color:#fff;border:0;border-radius:99px;height:60px;padding:0 24px;font-size:17px;font-weight:600;display:flex;align-items:center;gap:10px;box-shadow:0 10px 26px rgba(11,191,127,.35);z-index:6}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:12px max(20px,calc(50vw - 300px)) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#fff 18%);display:flex;gap:12px;z-index:7}
+.btn{flex:1;min-height:56px;border:0;border-radius:16px;font-size:17px;font-weight:600;color:#fff;background:var(--g);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px}
+.btn.red{background:var(--r)}.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.line{background:#fff;color:var(--gt);border:1.5px solid var(--g)}
+.btn.lred{background:#fff;color:var(--r);border:1.5px solid var(--r)}
+.btn.sm{min-height:44px;font-size:15px;border-radius:12px;flex:none}
+nav#tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:8;padding-bottom:env(safe-area-inset-bottom)}
+nav#tabs div{display:flex;justify-content:space-around;max-width:640px;margin:0 auto;height:60px;align-items:center}
+nav#tabs button{border:0;background:none;width:56px;height:52px;display:grid;place-items:center;color:var(--ink);border-radius:14px}
+nav#tabs button:active{background:var(--soft)}
+nav#tabs svg{width:27px;height:27px}
+body.sub nav#tabs{display:none}
+#ptr{position:fixed;top:8px;left:50%;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.15);display:grid;place-items:center;z-index:30;transform:translateY(-70px);opacity:0;color:var(--g)}
+#ptr.spin svg{animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+</style>
+<div id="ptr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></div>
+<div id="app"><div id="view"></div></div>
+<nav id="tabs"><div id="tabsIn"></div></nav>
+
+<style>
+.f{display:block;margin:0 20px 16px}
+.f>span,.flab{display:block;font-size:15px;font-weight:500;margin-bottom:6px}
+.inp,.sel{width:100%;min-height:54px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 16px;font-size:17px}
+.inp:focus,.sel:focus{border-color:var(--g);outline:none}
+textarea.inp{min-height:90px}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:0 20px 16px}
+.f2 .f{margin:0}
+.seg{display:flex;background:var(--soft);border-radius:14px;padding:4px;gap:4px;margin:0 20px 16px;flex-wrap:wrap}
+.seg label{flex:1 1 auto;position:relative}.seg input{position:absolute;opacity:0}
+.seg span{display:grid;place-items:center;min-height:44px;border-radius:11px;font-weight:600;font-size:16px;text-align:center;padding:0 6px}
+.seg input:checked+span{background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.1)}
+.seg.kind input[value=gave]:checked+span,.seg.kind input[value=out]:checked+span{background:var(--r);color:#fff}
+.seg.kind input[value=got]:checked+span,.seg.kind input[value=in]:checked+span{background:var(--g);color:#fff}
+.amtbox{display:flex;align-items:center;gap:10px;margin:0 20px 10px;border:2px solid var(--line);border-radius:18px;padding:8px 8px 8px 18px;min-height:72px}
+.amtbox.on{border-color:var(--g)}
+.amtbox .v{flex:1;font-size:30px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text}
+.amtbox .v.ph{color:#b9bec5;font-weight:500}
+.unitbtn{border:0;background:var(--gs);color:var(--gt);border-radius:12px;min-height:50px;padding:0 12px;font-weight:700;font-size:16px;display:flex;align-items:center;gap:4px;flex:none;max-width:48%}
+.unitbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kp{position:fixed;left:0;right:0;bottom:0;background:#fff;z-index:12;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+.kp>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:640px;margin:0 auto}
+.kp button{height:62px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff;font-size:27px;font-weight:500}
+.kp button:active{background:var(--soft)}
+.kp .op{color:var(--gt)}.kp .eq{background:var(--g);color:#fff;font-weight:700}
+.phone{position:relative}
+.phone .inp{padding-right:58px}
+.phone .ib{position:absolute;right:4px;top:3px;color:var(--gt)}
+.avpick{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 18px}
+.avpick button.big{width:104px;height:104px;border-radius:50%;border:0;background:var(--soft);display:grid;place-items:center;overflow:hidden;position:relative;color:var(--mut)}
+.avpick button.big img{width:100%;height:100%;object-fit:cover}
+.avpick .plus{position:absolute;right:4px;bottom:4px;width:30px;height:30px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;border:3px solid #fff}
+.mbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mbtns button{min-height:66px;border-radius:14px;border:0;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600;color:var(--ink)}
+.mbtns svg{color:var(--gt)}
+.mlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mi{position:relative;width:96px;border-radius:14px;overflow:hidden;background:var(--soft)}
+.mi .pv{width:96px;height:96px;display:grid;place-items:center;border:0;padding:0;background:var(--soft);color:var(--mut)}
+.mi .pv img,.mi .pv video{width:100%;height:100%;object-fit:cover}
+.mi small{display:block;font-size:11px;color:var(--mut);padding:3px 7px}
+.mi .x{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:1}
+.mi.au{width:100%}.mi.au audio{width:100%;display:block}
+.uchips{display:flex;gap:8px;flex-wrap:wrap;margin:0 20px 16px}
+</style>
+
+<style>
+.mrow{display:flex;align-items:center;gap:18px;min-height:66px;border:0;border-bottom:1px solid var(--line);width:100%;background:none;text-align:left;font-size:18px;padding:0 4px}
+.mrow svg.lead{flex:none;width:26px;height:26px}
+.mrow span{flex:1}
+.mrow small{font-size:14px;color:var(--mut)}
+.pf{text-align:center;padding:4px 20px 10px}
+.pf .av{width:84px;height:84px;font-size:32px;margin:0 auto 10px}
+.pf b{display:block;font-size:26px;font-weight:800;line-height:1.2}
+.pf small{color:var(--mut);font-size:16px}
+.acts4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:16px 20px 6px}
+.acts4 button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:4px 0}
+.acts4 i{width:52px;height:52px;border-radius:50%;background:var(--gs);color:var(--gt);display:grid;place-items:center}
+.balc{margin:12px 20px 4px;border-radius:20px;padding:16px 18px;background:var(--soft);display:flex;justify-content:space-between;gap:12px;align-items:center}
+.balc b{font-size:24px;font-weight:800;line-height:1.25;text-align:right}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 20px;border-top:1px solid var(--line)}
+.grid3>div{padding:14px 10px 14px 0;border-bottom:1px solid var(--line)}
+.grid3>div:not(:nth-child(3n)){border-right:1px solid var(--line);margin-right:10px}
+.grid3 span{display:block;font-size:13px;color:var(--mut);min-height:34px}
+.grid3 b{font-size:18px;font-weight:700}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 20px}
+.kv>div{background:var(--soft);border-radius:18px;padding:14px 16px}
+.kv span{font-size:13px;color:var(--mut)}.kv b{display:block;font-size:20px;font-weight:800;line-height:1.25}
+.bars{display:flex;align-items:flex-end;gap:4px;height:150px;margin:6px 20px 0}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:100%}
+.bars i{display:block;border-radius:4px 4px 0 0}
+.bars .a{background:var(--g)}.bars .b{background:var(--r);opacity:.85}
+.axis{display:flex;justify-content:space-between;margin:4px 20px 0;font-size:12px;color:var(--mut)}
+.meter{height:7px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--g)}
+.drow{padding:12px 0;border-bottom:1px solid var(--line)}
+.drow .top{display:flex;align-items:center;gap:12px}
+.ck{width:28px;height:28px;flex:none;accent-color:var(--g)}
+.dacts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0 40px}
+.mini{border:0;background:var(--soft);border-radius:10px;min-height:38px;padding:0 12px;font-size:14px;font-weight:600}
+.mini.g{background:var(--gs);color:var(--gt)}
+.alert{margin:12px 20px 4px;background:var(--rs);border-radius:18px;padding:14px 16px}
+.alert h3{margin:0 0 4px;font-size:16px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;font-size:17px;margin:0 20px}
+.tg input{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:99px;background:#d9dce1;position:relative;flex:none;transition:background .2s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
+.tg input:checked{background:var(--g)}.tg input:checked::after{left:23px}
+.ptxt{margin:4px 20px 14px;font-size:14px;color:var(--mut)}
+.ov{position:fixed;inset:0;background:rgba(10,12,14,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:90vh;overflow:auto;border-radius:24px 24px 0 0;padding:10px 0 calc(18px + env(safe-area-inset-bottom));animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:9px;background:#dfe2e6;margin:0 auto 10px}
+@keyframes up{from{transform:translateY(60px);opacity:.3}}
+.sheet h2{margin:6px 20px 14px;font-size:22px;line-height:1.2}
+.sheet .acts{display:flex;gap:10px;margin:14px 20px 0;flex-wrap:wrap}
+.sheet .acts .btn{flex:1}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:17px;padding:0 20px}
+.opt .rd{width:22px;height:22px;border-radius:50%;border:2px solid #c9cdd3;flex:none}
+.opt.on .rd{border:7px solid var(--g)}
+.opt small{margin-left:auto;color:var(--mut)}
+.ghead{position:sticky;top:-10px;background:#fff;padding:12px 20px 6px;font-size:13px;font-weight:600;color:var(--mut)}
+.sendrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 20px}
+.sendrow a,.sendrow button{min-height:52px;border-radius:14px;border:0;background:var(--soft);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;text-decoration:none;color:var(--ink);font-size:16px}
+.sendrow .wa{background:#25D366;color:#fff}.sendrow .tgm{background:#2AABEE;color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d2024;color:#fff;padding:12px 18px;border-radius:14px;z-index:40;font-weight:500;max-width:88vw;text-align:center;animation:fade .2s}
+.pinpad{position:fixed;inset:0;background:#fff;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px}
+.pinpad h2{margin:0;font-size:24px}
+.dots{display:flex;gap:16px}.dots i{width:16px;height:16px;border-radius:50%;background:var(--line)}.dots i.f{background:var(--g)}
+.keys{display:grid;grid-template-columns:repeat(3,76px);gap:16px}
+.keys button{height:76px;border-radius:50%;border:0;background:var(--soft);font-size:28px;font-weight:500}
+.rec{display:grid;place-items:center;gap:14px;padding:10px 0}
+.rec b{font-size:36px;font-variant-numeric:tabular-nums}
+.rdot{width:16px;height:16px;border-radius:50%;background:var(--r);animation:pl 1s infinite}
+@keyframes pl{50%{opacity:.25}}
+.viewer img,.viewer video{max-width:100%;max-height:70vh;display:block;margin:0 auto 10px;border-radius:14px}
+</style>
+<div id="layer"></div>
+
+<script>
+{
+/* key: [English, Russian, Kyrgyz, Uzbek (Cyrillic), Turkish] */
+const L={
+customers:['Customers','Клиенты','Кардарлар','Мижозлар','Müşteriler'],
+debts:['Debts','Долги','Карыздар','Қарзлар','Borçlar'],
+cashbook:['Cashbook','Касса','Касса','Касса','Kasa'],
+stock:['Stock','Товары','Товарлар','Товарлар','Stok'],
+reports:['Reports','Отчёты','Отчеттор','Ҳисоботлар','Raporlar'],
+settings:['Settings','Настройки','Жөндөөлөр','Созламалар','Ayarlar'],
+youWillGet:['You will get','Вам должны','Сиз аласыз','Сиз оласиз','Alacağınız'],
+youWillGive:['You will give','Вы должны','Сиз бересиз','Сиз берасиз','Vereceğiniz'],
+search:['Search by name or phone','Поиск по имени или номеру','Аты же номери боюнча издөө','Исм ёки рақам бўйича қидириш','İsim veya telefonla ara'],
+addCustomer:['Add customer','Добавить клиента','Кардар кошуу','Мижоз қўшиш','Müşteri ekle'],
+editCustomer:['Edit customer','Изменить клиента','Кардарды өзгөртүү','Мижозни таҳрирлаш','Müşteriyi düzenle'],
+name:['Name','Имя','Аты','Исм','İsim'],
+phone:['Phone','Телефон','Телефон','Телефон','Telefon'],
+address:['Address','Адрес','Дареги','Манзил','Adres'],
+save:['Save','Сохранить','Сактоо','Сақлаш','Kaydet'],
+cancel:['Cancel','Отмена','Жокко чыгаруу','Бекор қилиш','İptal'],
+delete:['Delete','Удалить','Өчүрүү','Ўчириш','Sil'],
+edit:['Edit','Изменить','Өзгөртүү','Таҳрирлаш','Düzenle'],
+iGave:['I gave','Я дал','Мен бердим','Мен бердим','Verdim'],
+iGot:['I got','Я получил','Мен алдым','Мен олдим','Aldım'],
+amount:['Amount','Сумма','Сумма','Сумма','Tutar'],
+unitOf:['Currency or weight','Валюта или вес','Валюта же салмак','Валюта ёки оғирлик','Para birimi veya ağırlık'],
+itemName:['What is weighed','Что взвешено','Эмне тартылды','Нима тортилди','Tartılan şey'],
+itemHint:['e.g. gold','например, золото','мисалы, алтын','масалан, олтин','örn. altın'],
+date:['Date','Дата','Күнү','Сана','Tarih'],
+due:['Return date (optional)','Дата возврата (необязательно)','Кайтаруу күнү (милдеттүү эмес)','Қайтариш санаси (ихтиёрий)','İade tarihi (isteğe bağlı)'],
+note:['Comment (optional)','Комментарий (необязательно)','Комментарий (милдеттүү эмес)','Изоҳ (ихтиёрий)','Açıklama (isteğe bağlı)'],
+noCustomers:['No customers yet. Add the first one to start the notebook.','Клиентов пока нет. Добавьте первого.','Азырынча кардарлар жок. Биринчисин кошуңуз.','Ҳозирча мижозлар йўқ. Биринчисини қўшинг.','Henüz müşteri yok. İlkini ekleyin.'],
+noResults:['Nothing found','Ничего не найдено','Эч нерсе табылган жок','Ҳеч нарса топилмади','Hiçbir şey bulunamadı'],
+sortNew:['Recent activity','Недавние','Акыркы жазуулар','Охирги ёзувлар','Son işlemler'],
+sortAZ:['A to Z','От А до Я','Адан Яга','А дан Я гача',"A'dan Z'ye"],
+sortHigh:['Largest amount','Наибольшая сумма','Эң чоң сумма','Энг катта сумма','En büyük tutar'],
+sortLow:['Smallest amount','Наименьшая сумма','Эң кичине сумма','Энг кичик сумма','En küçük tutar'],
+sortOld:['Oldest first','Наиболее старые','Эң эскилери','Энг эскилари','En eskiler'],
+fAll:['All','Все','Баары','Барчаси','Tümü'],
+fGet:['Owe me','Должны мне','Мага карыз','Менга қарз','Bana borçlu'],
+fGive:['I owe','Я должен','Мен карызмын','Мен қарздорман','Ben borçluyum'],
+fSettled:['Settled','Погашено','Төлөнгөн','Тўланган','Kapanmış'],
+remind:['Send reminder','Напомнить','Эскертүү жөнөтүү','Эслатма юбориш','Hatırlatma gönder'],
+remindAll:['Remind all debtors','Напомнить всем должникам','Бардык карыздарга эскертүү','Барча қарздорларга эслатиш','Tüm borçlulara hatırlat'],
+copyText:['Copy text','Копировать','Көчүрүү','Нусха олиш','Metni kopyala'],
+copied:['Copied','Скопировано','Көчүрүлдү','Нусха олинди','Kopyalandı'],
+share:['Share…','Поделиться…','Бөлүшүү…','Улашиш…','Paylaş…'],
+settledUp:['Settled up','Расчёт закрыт','Эсеп жабылды','Ҳисоб ёпилди','Hesap kapandı'],
+owesYou:['owes you','должен вам','сизге карыз','сизга қарз','size borçlu'],
+youOwe:['you owe','вы должны','сиз карызсыз','сиз қарздорсиз','siz borçlusunuz'],
+noEntries:['No records yet. Tap “I gave” or “I got”.','Записей пока нет. Нажмите «Я дал» или «Я получил».','Азырынча жазуулар жок. «Мен бердим» же «Мен алдым» басыңыз.','Ҳозирча ёзувлар йўқ. «Мен бердим» ёки «Мен олдим»ни босинг.','Henüz kayıt yok. “Verdim” veya “Aldım”a dokunun.'],
+balance:['Balance','Баланс','Баланс','Баланс','Bakiye'],
+sureDeleteCustomer:['Delete this customer and all their records?','Удалить клиента и все его записи?','Бул кардарды жана анын бардык жазууларын өчүрөсүзбү?','Бу мижоз ва унинг барча ёзувлари ўчирилсинми?','Bu müşteri ve tüm kayıtları silinsin mi?'],
+sureDeleteEntry:['Delete this record?','Удалить эту запись?','Бул жазууну өчүрөсүзбү?','Бу ёзув ўчирилсинми?','Bu kayıt silinsin mi?'],
+downloadCsv:['Download report (CSV)','Скачать отчёт (CSV)','Отчетту жүктөө (CSV)','Ҳисоботни юклаб олиш (CSV)','Raporu indir (CSV)'],
+overdue:['Overdue','Просрочено','Мөөнөтү өттү','Муддати ўтган','Gecikmiş'],
+dueOn:['Due','Срок','Мөөнөтү','Муддати','Vade'],
+back:['Back','Назад','Артка','Орқага','Geri'],
+income:['Income','Доход','Киреше','Даромад','Gelir'],
+expense:['Expense','Расход','Чыгаша','Харажат','Gider'],
+cash:['Cash','Наличные','Накталай','Нақд','Nakit'],
+online:['Online','Онлайн','Онлайн','Онлайн','Online'],
+onHand:['In the cash drawer now','Сейчас в кассе','Азыр кассада','Ҳозир кассада','Şu an kasada'],
+periodBalance:['Balance for the period','Баланс за период','Мезгилдин балансы','Давр баланси','Dönem bakiyesi'],
+today:['Today','Сегодня','Бүгүн','Бугун','Bugün'],
+yesterday:['Yesterday','Вчера','Кечээ','Кеча','Dün'],
+week:['This week','Эта неделя','Бул жума','Шу ҳафта','Bu hafta'],
+month:['This month','Этот месяц','Бул ай','Шу ой','Bu ay'],
+year:['This year','Этот год','Бул жыл','Шу йил','Bu yıl'],
+allTime:['All time','Всё время','Бардык убакыт','Барча вақт','Tüm zamanlar'],
+newIncome:['New income','Новый доход','Жаңы киреше','Янги даромад','Yeni gelir'],
+newExpense:['New expense','Новый расход','Жаңы чыгаша','Янги харажат','Yeni gider'],
+noCash:['No income or expenses in this period.','За этот период нет доходов и расходов.','Бул мезгилде киреше же чыгаша жок.','Бу даврда даромад ёки харажат йўқ.','Bu dönemde gelir veya gider yok.'],
+method:['Payment','Оплата','Төлөм','Тўлов','Ödeme'],
+addProduct:['Add product','Добавить товар','Товар кошуу','Товар қўшиш','Ürün ekle'],
+editProduct:['Edit product','Изменить товар','Товарды өзгөртүү','Товарни таҳрирлаш','Ürünü düzenle'],
+productName:['Product name','Название товара','Товардын аты','Товар номи','Ürün adı'],
+unit:['Unit','Ед. изм.','Өлчөө бирдиги','Ўлчов бирлиги','Birim'],
+salePrice:['Sale price','Цена продажи','Сатуу баасы','Сотув нархи','Satış fiyatı'],
+costPrice:['Cost price','Себестоимость','Өз баасы','Таннарх','Maliyet fiyatı'],
+initialStock:['Initial stock','Начальный запас','Баштапкы запас','Бошланғич захира','Başlangıç stoku'],
+lowAlert:['Warn when fewer than','Предупредить, если меньше','Төмөнкүдөн аз калса эскертүү','Қуйидагидан кам қолса огоҳлантириш','Şundan az kalınca uyar'],
+lowStock:['Low stock','Мало осталось','Аз калган','Кам қолган','Az kaldı'],
+inStock:['In stock','В наличии','Запаста','Захирада','Stokta'],
+stockValue:['Stock value at cost','Стоимость запасов','Запастын өз баасы','Захира қиймати','Stok değeri (maliyet)'],
+profitWeek:['Profit this week','Прибыль за неделю','Бул жуманын пайдасы','Шу ҳафта фойдаси','Bu haftanın kârı'],
+came:['Received','Приход','Келди','Кирим','Giriş'],
+gone:['Sold','Продажа','Сатылды','Сотилди','Satıldı'],
+qty:['Quantity','Количество','Саны','Миқдор','Miktar'],
+price:['Price per unit','Цена за единицу','Бирдигинин баасы','Бирлик нархи','Birim fiyat'],
+history:['History','История','Тарых','Тарих','Geçmiş'],
+profit:['Profit','Прибыль','Пайда','Фойда','Kâr'],
+totalProfit:['Total profit from this product','Общая прибыль с товара','Бул товардан жалпы пайда','Бу товардан жами фойда','Bu üründen toplam kâr'],
+notEnough:['Not enough in stock','Недостаточно на складе','Запаста жетишсиз','Захирада етарли эмас','Stok yetersiz'],
+noProducts:['No products yet. Add one to track stock and profit.','Товаров пока нет. Добавьте товар, чтобы считать остатки и прибыль.','Азырынча товар жок. Запасты жана пайданы эсептөө үчүн кошуңуз.','Ҳозирча товар йўқ. Захира ва фойдани ҳисоблаш учун қўшинг.','Henüz ürün yok. Stok ve kârı takip etmek için ekleyin.'],
+sureDeleteProduct:['Delete this product and its history?','Удалить товар и его историю?','Товарды жана анын тарыхын өчүрөсүзбү?','Товар ва унинг тарихи ўчирилсинми?','Bu ürün ve geçmişi silinsin mi?'],
+debtsGiven:['Credit given','Выдано в долг','Карызга берилди','Қарзга берилди','Verilen borç'],
+debtsBack:['Payments received','Получено оплат','Алынган төлөмдөр','Олинган тўловлар','Alınan ödemeler'],
+outstanding:['Owed to you now','Вам должны сейчас','Азыр сизге карыз','Ҳозир сизга қарз','Şu an size borçlu'],
+sales:['Sales','Продажи','Сатуулар','Сотувлар','Satışlar'],
+net:['Net','Итого','Жыйынтык','Натижа','Net'],
+topDebtors:['Who owes the most','Кто должен больше всех','Эң көп карыздар','Энг кўп қарздорлар','En çok borçlu olanlar'],
+dailyCash:['Money in and out by day','Доход и расход по дням','Күн сайын киреше жана чыгаша','Кунлик кирим ва чиқим','Günlük giriş ve çıkış'],
+businessName:['Business name','Название бизнеса','Бизнестин аты','Бизнес номи','İşletme adı'],
+businessType:['Business type','Тип бизнеса','Бизнестин түрү','Бизнес тури','İşletme türü'],
+currency:['Main currency','Основная валюта','Негизги валюта','Асосий валюта','Ana para birimi'],
+addBusiness:['+ Add business','+ Добавить бизнес','+ Бизнес кошуу','+ Бизнес қўшиш','+ İşletme ekle'],
+newBusiness:['New business','Новый бизнес','Жаңы бизнес','Янги бизнес','Yeni işletme'],
+deleteBusiness:['Delete this business','Удалить этот бизнес','Бул бизнести өчүрүү','Бу бизнесни ўчириш','Bu işletmeyi sil'],
+typeToDelete:['Type the business name to confirm:','Введите название бизнеса для подтверждения:','Ырастоо үчүн бизнестин атын жазыңыз:','Тасдиқлаш учун бизнес номини ёзинг:','Onaylamak için işletme adını yazın:'],
+lastBusiness:['You need at least one business.','Нужен хотя бы один бизнес.','Жок дегенде бир бизнес керек.','Камида битта бизнес керак.','En az bir işletme gerekli.'],
+language:['Language','Язык','Тил','Тил','Dil'],
+reminderTpl:['Reminder message','Текст напоминания','Эскертүүнүн тексти','Эслатма матни','Hatırlatma mesajı'],
+tplHint:['You can use {name}, {amount}, {business}, {due}','Можно {name}, {amount}, {business}, {due}','{name}, {amount}, {business}, {due} колдонсоңуз болот','{name}, {amount}, {business}, {due} ишлатиш мумкин','{name}, {amount}, {business}, {due} kullanabilirsiniz'],
+pin:['PIN lock','ПИН-код','ПИН-код','ПИН-код','PIN kilidi'],
+setPin:['Set PIN','Установить ПИН','ПИН коюу','ПИН ўрнатиш','PIN belirle'],
+removePin:['Remove PIN','Удалить ПИН','ПИНди өчүрүү','ПИНни ўчириш',"PIN'i kaldır"],
+enterPin:['Enter PIN','Введите ПИН','ПИН киргизиңиз','ПИНни киритинг','PIN girin'],
+newPin:['Choose a 4-digit PIN','Придумайте ПИН из 4 цифр','4 сандуу ПИН ойлоп табыңыз','4 рақамли ПИН ўйлаб топинг','4 haneli bir PIN seçin'],
+repeatPin:['Repeat the PIN','Повторите ПИН','ПИНди кайталаңыз','ПИНни такрорланг',"PIN'i tekrarlayın"],
+wrongPin:['Wrong PIN','Неверный ПИН','ПИН туура эмес','ПИН нотўғри','Yanlış PIN'],
+pinOn:['PIN is on','ПИН включён','ПИН күйгүзүлгөн','ПИН ёқилган','PIN açık'],
+pinOff:['No PIN set','ПИН не установлен','ПИН коюлган эмес','ПИН ўрнатилмаган','PIN belirlenmedi'],
+exportData:['Download backup','Скачать копию','Көчүрмөнү жүктөө','Нусхани юклаб олиш','Yedeği indir'],
+importData:['Restore from backup file','Восстановить из файла','Файлдан калыбына келтирүү','Файлдан тиклаш','Yedekten geri yükle'],
+restored:['Data restored','Данные восстановлены','Маалымат калыбына келди','Маълумотлар тикланди','Veriler geri yüklendi'],
+badFile:['This file is not a backup','Это не файл резервной копии','Бул камдык көчүрмө файлы эмес','Бу захира нусха файли эмас','Bu bir yedek dosyası değil'],
+sample:['These are sample records so you can try the app.','Это примерные записи, чтобы попробовать приложение.','Бул тиркемени сынап көрүү үчүн үлгү жазуулар.','Бу иловани синаб кўриш учун намуна ёзувлар.','Uygulamayı denemeniz için örnek kayıtlar.'],
+startFresh:['Clear and start','Очистить и начать','Тазалап баштоо','Тозалаб бошлаш','Temizle ve başla'],
+clearAll:['Erase all data','Стереть все данные','Бардык маалыматты өчүрүү','Барча маълумотларни ўчириш','Tüm verileri sil'],
+sureClear:['Erase every business and record? This cannot be undone.','Стереть все бизнесы и записи? Это нельзя отменить.','Бардык бизнести жана жазууларды өчүрөсүзбү? Муну кайтаруу мүмкүн эмес.','Барча бизнес ва ёзувлар ўчирилсинми? Буни қайтариб бўлмайди.','Tüm işletmeler ve kayıtlar silinsin mi? Bu geri alınamaz.'],
+required:['Please fill this in','Заполните поле','Бул талааны толтуруңуз','Бу майдонни тўлдиринг','Lütfen bu alanı doldurun'],
+badAmount:['Enter an amount above zero','Введите сумму больше нуля','Нөлдөн чоң сумма киргизиңиз','Нолдан катта сумма киритинг','Sıfırdan büyük bir tutar girin'],
+tplDefault:['Hello {name}! A reminder from {business}: your balance is {amount}. Thank you!','Здравствуйте, {name}! Напоминание от {business}: ваш долг {amount}. Спасибо!','Саламатсызбы, {name}! {business} эскертет: сиздин карызыңыз {amount}. Рахмат!','Ассалому алайкум, {name}! {business} эслатади: сизнинг қарзингиз {amount}. Раҳмат!','Merhaba {name}! {business} hatırlatır: borcunuz {amount}. Teşekkürler!'],
+noPhone:['Add a phone number to send reminders.','Добавьте номер телефона, чтобы отправлять напоминания.','Эскертүү жөнөтүү үчүн телефон номерин кошуңуз.','Эслатма юбориш учун телефон рақамини қўшинг.','Hatırlatma göndermek için telefon numarası ekleyin.'],
+noDebtors:['Nobody owes you right now.','Сейчас вам никто не должен.','Азыр сизге эч ким карыз эмес.','Ҳозир сизга ҳеч ким қарздор эмас.','Şu an kimse size borçlu değil.'],
+noOwe:['You do not owe anyone.','Вы никому не должны.','Сиз эч кимге карыз эмессиз.','Сиз ҳеч кимга қарздор эмассиз.','Kimseye borcunuz yok.'],
+records:['records','записей','жазуу','ёзув','kayıt'],
+customer:['Customer','Клиент','Кардар','Мижоз','Müşteri'],
+type:['Type','Тип','Түрү','Тури','Tür'],
+saved:['Saved','Сохранено','Сакталды','Сақланди','Kaydedildi'],
+smsNote:['If a link does not open on this device, copy the text and send it yourself.','Если ссылка не открывается, скопируйте текст и отправьте сами.','Шилтеме ачылбаса, текстти көчүрүп өзүңүз жөнөтүңүз.','Ҳавола очилмаса, матнни нусхалаб ўзингиз юборинг.','Bağlantı açılmazsa metni kopyalayıp kendiniz gönderin.'],
+business:['Business','Бизнес','Бизнес','Бизнес','İşletme'],
+lowOnly:['Low stock only','Только мало осталось','Аз калгандар гана','Фақат кам қолганлар','Sadece az kalanlar'],
+soldUnits:['Sold','Продано','Сатылды','Сотилди','Satılan'],
+noSales:['No sales in this period.','Нет продаж за период.','Бул мезгилде сатуу жок.','Бу даврда сотув йўқ.','Bu dönemde satış yok.'],
+/* debts page */
+owedToMe:['Owed to me','Мне должны','Мага карыз','Менга қарз','Bana borçlu'],
+iOwe:['I owe','Я должен','Мен карызмын','Мен қарздорман','Ben borçluyum'],
+toCollect:['To collect','Собрать','Алуу керек','Ундириш керак','Tahsil edilecek'],
+toPay:['To pay back','Вернуть','Кайтаруу керек','Қайтариш керак','Ödenecek'],
+upcoming:['Upcoming','Будущие','Келечектеги','Келгуси','Gelecek'],
+noDate:['No date','Без даты','Күнү жок','Санасиз','Tarihsiz'],
+setDate:['Set date','Назначить дату','Күн белгилөө','Сана белгилаш','Tarih belirle'],
+inWeek:['In a week','Через неделю','Бир жумадан кийин','Бир ҳафтадан кейин','Bir hafta sonra'],
+inMonth:['In a month','Через месяц','Бир айдан кийин','Бир ойдан кейин','Bir ay sonra'],
+otherDate:['Another date','Другая дата','Башка күн','Бошқа сана','Başka tarih'],
+clearDate:['Remove date','Убрать дату','Күндү алып салуу','Санани олиб ташлаш','Tarihi kaldır'],
+selectAll:['Select all','Выбрать всех','Баарын тандоо','Ҳаммасини танлаш','Tümünü seç'],
+selected:['Selected','Выбрано','Тандалды','Танланди','Seçildi'],
+collectToday:['Collect today','Собрать сегодня','Бүгүн алуу','Бугун ундириш','Bugün tahsil et'],
+collectOn:['Collect on','Собрать','Алуу күнү','Ундириш санаси','Tahsil tarihi'],
+expectedOn:['Was expected','Ожидалось','Күтүлгөн','Кутилган эди','Bekleniyordu'],
+payToday:['Pay back today','Вернуть сегодня','Бүгүн кайтаруу','Бугун қайтариш','Bugün öde'],
+payOn:['Pay back on','Вернуть','Кайтаруу күнү','Қайтариш санаси','Ödeme tarihi'],
+gotPay:['Got payment','Получил оплату','Төлөм алдым','Тўлов олдим','Ödeme aldım'],
+iPaid:['I paid','Я заплатил','Мен төлөдүм','Мен тўладим','Ödedim'],
+nothingHere:['Nothing here.','Здесь пусто.','Бул жерде эч нерсе жок.','Бу ерда ҳеч нарса йўқ.','Burada bir şey yok.'],
+debtsHint:['Give each debt a date, then check the Today and Overdue tabs every day.','Назначьте дату каждому долгу и каждый день проверяйте вкладки «Сегодня» и «Просрочено».','Ар бир карызга күн белгилеп, «Бүгүн» жана «Мөөнөтү өттү» бөлүмдөрүн күн сайын караңыз.','Ҳар бир қарзга сана белгиланг ва «Бугун» ҳамда «Муддати ўтган» бўлимларини ҳар куни текширинг.','Her borca bir tarih verin, Bugün ve Gecikmiş sekmelerini her gün kontrol edin.'],
+remindToday:['Reminders due today','Напоминания на сегодня','Бүгүнкү эскертүүлөр','Бугунги эслатмалар','Bugünkü hatırlatmalar'],
+remindedOn:['Reminded','Напомнено','Эскертилди','Эслатилди','Hatırlatıldı'],
+markSent:['Mark as sent','Отметить отправленным','Жөнөтүлдү деп белгилөө','Юборилди деб белгилаш','Gönderildi olarak işaretle'],
+/* media */
+media:['Proof: photo, video, voice','Доказательство: фото, видео, голос','Далил: сүрөт, видео, үн','Далил: сурат, видео, овоз','Kanıt: fotoğraf, video, ses'],
+camera:['Photo','Фото','Сүрөт','Сурат','Fotoğraf'],
+video:['Video','Видео','Видео','Видео','Video'],
+voice:['Voice','Голос','Үн','Овоз','Ses'],
+gallery:['Gallery','Галерея','Галерея','Галерея','Galeri'],
+recording:['Recording…','Идёт запись…','Жазылууда…','Ёзилмоқда…','Kaydediliyor…'],
+startRec:['Start recording','Начать запись','Жазууну баштоо','Ёзишни бошлаш','Kaydı başlat'],
+stopRec:['Stop and attach','Остановить и прикрепить','Токтотуп тиркөө','Тўхтатиб бириктириш','Durdur ve ekle'],
+micBlocked:['The microphone is not available here. Choose a recorded audio file instead.','Микрофон здесь недоступен. Выберите записанный аудиофайл.','Микрофон бул жерде жеткиликсиз. Жазылган аудио файлды тандаңыз.','Бу ерда микрофон ишламайди. Ёзилган аудио файлни танланг.','Mikrofon burada kullanılamıyor. Kayıtlı bir ses dosyası seçin.'],
+chooseAudio:['Choose audio file','Выбрать аудиофайл','Аудио файл тандоо','Аудио файл танлаш','Ses dosyası seç'],
+processing:['Processing…','Обработка…','Иштетилүүдө…','Ишланмоқда…','İşleniyor…'],
+mediaQuality:['Size of photos and videos','Размер фото и видео','Сүрөт жана видео өлчөмү','Сурат ва видео ҳажми','Fotoğraf ve video boyutu'],
+mReduced:['Reduced (saves memory)','Уменьшенный (экономит память)','Кичирейтилген (эс тутумду үнөмдөйт)','Кичрайтирилган (хотирани тежайди)','Küçültülmüş (yer kazandırır)'],
+mOriginal:['Original size','Оригинальный размер','Түп нуска өлчөмү','Асл ҳажм','Orijinal boyut'],
+mediaPrivate:['Media is kept inside the app and does not appear in the phone gallery.','Медиафайлы хранятся внутри приложения и не видны в галерее телефона.','Медиа файлдар тиркеменин ичинде сакталат жана телефондун галереясында көрүнбөйт.','Медиа файллар илова ичида сақланади ва телефон галереясида кўринмайди.','Medya uygulamanın içinde saklanır ve telefon galerisinde görünmez.'],
+mediaUsed:['Media storage used','Занято медиафайлами','Медиа ээлеген орун','Медиа эгаллаган жой','Medyanın kullandığı alan'],
+webVideoNote:['In the browser, videos are kept at original size. The Android app makes them smaller.','В браузере видео сохраняются в исходном размере. Приложение для Android уменьшает их.','Браузерде видео түп өлчөмүндө сакталат. Android тиркемеси аларды кичирейтет.','Браузерда видеолар асл ҳажмда сақланади. Android иловаси уларни кичрайтиради.','Tarayıcıda videolar orijinal boyutta saklanır. Android uygulaması onları küçültür.'],
+removeMedia:['Remove','Убрать','Алып салуу','Олиб ташлаш','Kaldır'],
+/* reminders settings */
+reminders:['Reminders','Напоминания','Эскертүүлөр','Эслатмалар','Hatırlatmalar'],
+autoRemind:['Automatic reminders','Автоматические напоминания','Автоматтык эскертүүлөр','Автоматик эслатмалар','Otomatik hatırlatmalar'],
+remindTime:['Time of day','Время','Убактысы','Вақти','Saat'],
+remindEvery:['While overdue, repeat every','Пока просрочено, повторять каждые','Мөөнөтү өткөндө, ар бир кайталоо','Муддати ўтганда, ҳар қайтариш','Gecikmişken şu aralıkla tekrarla'],
+days:['days','дн.','күн','кун','gün'],
+channel:['Send through','Отправлять через','Төмөнкү аркылуу жөнөтүү','Қуйидаги орқали юбориш','Şununla gönder'],
+autoSms:['Send SMS by itself, without a tap','Отправлять СМС самостоятельно, без нажатия','СМСти басуусуз өзү жөнөтүү','СМСни босмасдан ўзи юбориш','SMS’i dokunmadan kendisi göndersin'],
+autoHow:['At the set time the phone shows a notification for each debtor whose date has come. One tap opens WhatsApp, Telegram or SMS with the message filled in. WhatsApp and Telegram do not let other apps press Send, so you confirm it. Only SMS can go out with no tap: it uses your SIM balance.','В назначенное время телефон показывает уведомление по каждому должнику, у которого наступил срок. Одно нажатие открывает WhatsApp, Telegram или СМС с готовым текстом. WhatsApp и Telegram не позволяют другим приложениям нажимать «Отправить», поэтому вы подтверждаете сами. Без нажатия может уйти только СМС: оно оплачивается с баланса SIM.','Белгиленген убакта мөөнөтү келген ар бир карызкор боюнча билдирүү чыгат. Бир басуу WhatsApp, Telegram же СМСти даяр текст менен ачат. WhatsApp жана Telegram башка тиркемелерге «Жөнөтүү» басууга уруксат бербейт, ошондуктан өзүңүз ырастайсыз. Басуусуз СМС гана кетет: SIM баланстан төлөнөт.','Белгиланган вақтда муддати келган ҳар бир қарздор бўйича билдиришнома чиқади. Бир босиш WhatsApp, Telegram ёки СМСни тайёр матн билан очади. WhatsApp ва Telegram бошқа иловаларга «Юбориш»ни босишга рухсат бермайди, шунинг учун ўзингиз тасдиқлайсиз. Босмасдан фақат СМС кетади: SIM балансидан тўланади.','Belirlenen saatte, tarihi gelen her borçlu için bir bildirim çıkar. Tek dokunuş WhatsApp, Telegram veya SMS’i hazır mesajla açar. WhatsApp ve Telegram başka uygulamaların Gönder’e basmasına izin vermez, bu yüzden siz onaylarsınız. Dokunmadan yalnızca SMS gidebilir: SIM bakiyenizden ödenir.'],
+webAuto:['Automatic reminders run in the Android app. Here, debtors whose date has come appear at the top of the Debts page.','Автоматические напоминания работают в приложении для Android. Здесь должники, у которых наступил срок, показываются вверху страницы «Долги».','Автоматтык эскертүүлөр Android тиркемесинде иштейт. Бул жерде мөөнөтү келген карызкорлор «Карыздар» барагынын башында чыгат.','Автоматик эслатмалар Android иловасида ишлайди. Бу ерда муддати келган қарздорлар «Қарзлар» саҳифаси тепасида кўринади.','Otomatik hatırlatmalar Android uygulamasında çalışır. Burada tarihi gelen borçlular Borçlar sayfasının üstünde görünür.'],
+/* sync */
+sync:['Sync and backup','Синхронизация и копия','Синхрондоо жана көчүрмө','Синхронлаш ва нусха','Senkronizasyon ve yedek'],
+syncFile:['Sync file','Файл синхронизации','Синхрондоо файлы','Синхронлаш файли','Senkronizasyon dosyası'],
+syncNone:['No sync file chosen yet','Файл ещё не выбран','Файл тандала элек','Файл ҳали танланмаган','Henüz dosya seçilmedi'],
+syncCreate:['Create sync file','Создать файл','Файл түзүү','Файл яратиш','Dosya oluştur'],
+syncPick:['Use existing file','Выбрать существующий','Бар файлды тандоо','Мавжуд файлни танлаш','Mevcut dosyayı seç'],
+syncAuto:['Sync automatically after each change','Синхронизировать автоматически после каждого изменения','Ар бир өзгөрүүдөн кийин автоматтык синхрондоо','Ҳар бир ўзгаришдан кейин автоматик синхронлаш','Her değişiklikten sonra otomatik senkronize et'],
+syncNow:['Sync now','Синхронизировать сейчас','Азыр синхрондоо','Ҳозир синхронлаш','Şimdi senkronize et'],
+syncLoad:['Load data from sync file','Загрузить данные из файла','Файлдан маалымат жүктөө','Файлдан маълумот юклаш','Dosyadan verileri yükle'],
+syncLast:['Last synced','Последняя синхронизация','Акыркы синхрондоо','Охирги синхронлаш','Son senkronizasyon'],
+syncOk:['Synced','Синхронизировано','Синхрондолду','Синхронланди','Senkronize edildi'],
+syncFail:['Sync failed','Ошибка синхронизации','Синхрондоо ишке ашкан жок','Синхронлашда хато','Senkronizasyon başarısız'],
+syncHelp:['In the file window, pick Google Drive to keep the copy in the cloud, or the phone’s storage to keep it on the phone. Use the same Drive file on a second phone to share the records.','В окне выбора файла выберите Google Диск, чтобы хранить копию в облаке, или память телефона. Выберите тот же файл на втором телефоне, чтобы видеть одни записи.','Файл тандоо терезесинде булутта сактоо үчүн Google Дискти же телефондун эс тутумун тандаңыз. Экинчи телефондо ошол эле файлды тандасаңыз, жазуулар бирдей болот.','Файл танлаш ойнасида булутда сақлаш учун Google Дискни ёки телефон хотирасини танланг. Иккинчи телефонда шу файлни танласангиз, ёзувлар бир хил бўлади.','Dosya penceresinde, kopyayı bulutta tutmak için Google Drive’ı veya telefonda tutmak için telefon hafızasını seçin. Kayıtları paylaşmak için ikinci telefonda aynı Drive dosyasını seçin.'],
+icloudNote:['Apple iCloud: Android phones cannot write to iCloud. On an iPhone or Mac, open the web version and save the backup to iCloud Drive.','Apple iCloud: телефоны Android не могут записывать в iCloud. На iPhone или Mac откройте веб-версию и сохраните копию в iCloud Drive.','Apple iCloud: Android телефондору iCloudго жаза албайт. iPhone же Macта веб-версияны ачып, көчүрмөнү iCloud Driveга сактаңыз.','Apple iCloud: Android телефонлари iCloudга ёза олмайди. iPhone ёки Macда веб-версияни очиб, нусхани iCloud Driveга сақланг.','Apple iCloud: Android telefonlar iCloud’a yazamaz. iPhone veya Mac’te web sürümünü açıp yedeği iCloud Drive’a kaydedin.'],
+sureLoad:['Replace the records on this phone with the ones in the sync file?','Заменить записи на этом телефоне записями из файла?','Бул телефондогу жазууларды файлдагылар менен алмаштырасызбы?','Бу телефондаги ёзувларни файлдагилари билан алмаштирасизми?','Bu telefondaki kayıtlar dosyadakilerle değiştirilsin mi?'],
+loadedNewer:['Newer records loaded from the sync file','Загружены более новые записи из файла','Файлдан жаңыраак жазуулар жүктөлдү','Файлдан янгироқ ёзувлар юкланди','Dosyadan daha yeni kayıtlar yüklendi'],
+syncCloud:['Your records sync to your Claude account by themselves and open on your other devices. Photos and voice notes stay in this browser.','Записи сами синхронизируются с вашим аккаунтом Claude и открываются на других устройствах. Фото и голосовые остаются в этом браузере.','Жазуулар Claude аккаунтуңузга өзү синхрондолуп, башка түзмөктөрдө ачылат. Сүрөттөр жана үндөр ушул браузерде калат.','Ёзувлар Claude аккаунтингизга ўзи синхронланади ва бошқа қурилмаларда очилади. Суратлар ва овозлар шу браузерда қолади.','Kayıtlar Claude hesabınızla kendiliğinden senkronize olur ve diğer cihazlarınızda açılır. Fotoğraflar ve sesler bu tarayıcıda kalır.'],
+syncLocal:['Saved in this browser only. Download a backup now and then.','Сохраняется только в этом браузере. Иногда скачивайте копию.','Ушул браузерде гана сакталат. Мезгил-мезгили менен көчүрмө жүктөңүз.','Фақат шу браузерда сақланади. Вақти-вақти билан нусха юклаб олинг.','Yalnızca bu tarayıcıda saklanır. Arada bir yedek indirin.'],
+webBackupHelp:['To keep a copy in Google Drive or iCloud Drive, download a backup and choose that place in the save window. The backup includes photos and voice notes.','Чтобы хранить копию в Google Диске или iCloud Drive, скачайте копию и выберите это место в окне сохранения. В копию входят фото и голосовые.','Google Диск же iCloud Driveда сактоо үчүн көчүрмөнү жүктөп, сактоо терезесинен ошол жерди тандаңыз. Көчүрмөгө сүрөттөр жана үндөр кирет.','Google Диск ёки iCloud Driveда сақлаш учун нусхани юклаб олинг ва сақлаш ойнасида шу жойни танланг. Нусхага суратлар ва овозлар киради.','Google Drive veya iCloud Drive’da kopya tutmak için yedeği indirin ve kaydetme penceresinde o yeri seçin. Yedek fotoğraf ve sesleri de içerir.'],
+phoneBackup:['Android also backs up this app to your Google account by itself, as part of the phone backup.','Android также сам сохраняет это приложение в ваш аккаунт Google вместе с резервной копией телефона.','Android да бул тиркемени телефондун көчүрмөсү менен бирге Google аккаунтуңузга өзү сактайт.','Android ҳам бу иловани телефон нусхаси билан бирга Google аккаунтингизга ўзи сақлайди.','Android ayrıca bu uygulamayı telefon yedeğinin parçası olarak Google hesabınıza kendiliğinden yedekler.'],
+curOnly:['Currency','Валюта','Валюта','Валюта','Para birimi'],
+weightG:['grams (weight)','граммы (вес)','грамм (салмак)','грамм (оғирлик)','gram (ağırlık)'],
+weightKg:['kilograms (weight)','килограммы (вес)','килограмм (салмак)','килограмм (оғирлик)','kilogram (ağırlık)'],
+
+measure:['Units','Ед. измерения','Өлчөө бирдиктери','Ўлчов бирликлари','Ölçü birimleri'],
+currencies:['Currencies','Валюты','Валюталар','Валюталар','Para birimleri'],
+seeAll:['See all','Посмотреть все','Баарын көрүү','Ҳаммасини кўриш','Tümünü gör'],
+searchShort:['Search','Поиск','Издөө','Қидириш','Ara'],
+updated:['Updated','Обновлено','Жаңыланды','Янгиланди','Güncellendi'],
+businesses:['My businesses','Мои бизнесы','Менин бизнестерим','Менинг бизнесларим','İşletmelerim'],
+editBusiness:['Your business','Ваш бизнес','Сиздин бизнес','Сизнинг бизнесингиз','İşletmeniz'],
+security:['Security','Безопасность','Коопсуздук','Хавфсизлик','Güvenlik'],
+about:['About the app','О приложении','Тиркеме жөнүндө','Илова ҳақида','Uygulama hakkında'],
+aboutText:['Esep keeps your records on this phone. No account and no subscription. Photos, videos and voice notes stay private inside the app.','Esep хранит записи на этом телефоне. Без аккаунта и подписки. Фото, видео и голосовые остаются внутри приложения.','Esep жазууларды ушул телефондо сактайт. Аккаунт жана жазылуу талап кылынбайт. Сүрөт, видео жана үндөр тиркеменин ичинде калат.','Esep ёзувларни шу телефонда сақлайди. Аккаунт ва обуна керак эмас. Сурат, видео ва овозлар илова ичида қолади.','Esep kayıtlarınızı bu telefonda tutar. Hesap ve abonelik yok. Fotoğraf, video ve sesler uygulamanın içinde kalır.'],
+done:['Done','Готово','Даяр','Тайёр','Tamam'],
+unitShort:['Unit','Ед.','Бирдик','Бирлик','Birim'],
+profile:['Profile','Профиль','Профиль','Профиль','Profil'],
+fromContacts:['Choose from contacts','Выбрать из контактов','Контакттардан тандоо','Контактлардан танлаш','Rehberden seç'],
+noContacts:['Contacts are not available on this device','Контакты недоступны на этом устройстве','Бул түзмөктө контакттар жеткиликсиз','Бу қурилмада контактлар мавжуд эмас','Bu cihazda rehber kullanılamıyor'],
+profilePhoto:['Profile photo','Фото профиля','Профиль сүрөтү','Профиль сурати','Profil fotoğrafı'],
+filters:['Filters','Фильтры','Чыпкалар','Филтрлар','Filtreler'],
+apply:['Show','Показать','Көрсөтүү','Кўрсатиш','Göster'],
+resetF:['Clear filters','Сбросить фильтры','Чыпкаларды тазалоо','Филтрларни тозалаш','Filtreleri temizle'],
+fromDate:['From','С','Баштап','Дан','Başlangıç'],
+toDate:['To','По','Чейин','Гача','Bitiş'],
+customPeriod:['Choose dates','Выбрать даты','Күндөрдү тандоо','Саналарни танлаш','Tarih seç'],
+sortNewest:['Newest first','Сначала новые','Жаңылары биринчи','Аввал янгилари','Önce yeniler'],
+downloadHistory:['Download history','Скачать историю','Тарыхты жүктөө','Тарихни юклаб олиш','Geçmişi indir'],
+shareHistory:['Share history as text','Отправить историю текстом','Тарыхты текст менен жөнөтүү','Тарихни матн билан юбориш','Geçmişi metin olarak paylaş'],
+searchHistory:['Search comments, amounts, dates','Поиск по комментариям, суммам, датам','Комментарий, сумма, күн боюнча издөө','Изоҳ, сумма, сана бўйича қидириш','Açıklama, tutar, tarih ara'],
+searchAll:['Search names, phones, comments','Поиск: имена, номера, комментарии','Издөө: аттар, номерлер, комментарийлер','Қидириш: исмлар, рақамлар, изоҳлар','Ara: isim, telefon, açıklama'],
+found:['Found','Найдено','Табылды','Топилди','Bulunan'],
+total:['Total','Итого','Жалпы','Жами','Toplam'],
+allUnits:['All currencies and units','Все валюты и единицы','Бардык валюта жана бирдиктер','Барча валюта ва бирликлар','Tüm para birimleri ve birimler'],
+period:['Period','Период','Мезгил','Давр','Dönem'],
+sortBy:['Sort','Сортировка','Иреттөө','Саралаш','Sırala'],
+removeMediaQ:['Remove photo','Удалить фото','Сүрөттү өчүрүү','Суратни ўчириш','Fotoğrafı kaldır'],
+backup:['Backup','Резервная копия','Камдык көчүрмө','Захира нусха','Yedek'],
+lock:['Lock now','Заблокировать','Азыр кулпулоо','Ҳозир қулфлаш','Şimdi kilitle'],
+time:['Time','Время','Убакыт','Вақт','Saat'],
+useBio:['Unlock with fingerprint or face','Вход по отпечатку пальца или лицу','Манжа изи же жүз менен кирүү','Бармоқ изи ёки юз билан кириш','Parmak izi veya yüz ile aç'],
+bioTitle:['Unlock Esep','Разблокировать Esep','Esep кулпусун ачуу','Esep қулфини очиш','Esep kilidini aç'],
+bioNA:['Fingerprint or face unlock is not set up on this phone. Turn it on in the phone settings first.','На телефоне не настроен отпечаток или распознавание лица. Сначала включите их в настройках телефона.','Бул телефондо манжа изи же жүз таануу орнотулган эмес. Адегенде телефондун жөндөөлөрүнөн күйгүзүңүз.','Бу телефонда бармоқ изи ёки юз таниш созланмаган. Аввал телефон созламаларида ёқинг.','Bu telefonda parmak izi veya yüz tanıma ayarlı değil. Önce telefon ayarlarından açın.'],
+bioNeedPin:['Set a PIN first. It stays as the backup way in.','Сначала установите ПИН. Он остаётся запасным способом входа.','Адегенде ПИН коюңуз. Ал запас кирүү жолу болуп калат.','Аввал ПИН ўрнатинг. У захира кириш йўли бўлиб қолади.','Önce PIN belirleyin. Yedek giriş yolu olarak kalır.'],
+bioWeb:['Fingerprint and face unlock work in the Android app.','Вход по отпечатку и лицу работает в приложении для Android.','Манжа изи жана жүз менен кирүү Android тиркемесинде иштейт.','Бармоқ изи ва юз билан кириш Android иловасида ишлайди.','Parmak izi ve yüz ile açma Android uygulamasında çalışır.'],
+changePin:['Change PIN','Изменить ПИН','ПИНди өзгөртүү','ПИНни ўзгартириш','PIN değiştir'],
+newDebt:['New debt','Новый долг','Жаңы карыз','Янги қарз','Yeni borç'],
+whoFor:['Who is it with?','С кем?','Ким менен?','Ким билан?','Kiminle?'],
+tgNote:['Telegram opens the person’s own chat with the message typed in, if they use Telegram with this number.','Telegram откроет личный чат с человеком и вставит текст, если он пользуется Telegram с этим номером.','Telegram адамдын жеке чатын ачып, текстти коёт, эгер ал ушул номер менен Telegram колдонсо.','Telegram одамнинг шахсий чатини очиб, матнни қўяди, агар у шу рақам билан Telegram ишлатса.','Kişi bu numarayla Telegram kullanıyorsa Telegram, mesaj yazılmış olarak onun özel sohbetini açar.'],
+contactsW:['Contacts','Контакты','Контакттар','Контактлар','Rehber'],
+contactsHow:['To open your contact list directly, turn this on once: Settings → Apps → Safari → Advanced → Feature Flags → Contact Picker API. Until then, share a contact card from the Contacts app (Share Contact → Save to Files) and choose it here.','Чтобы открывать список контактов напрямую, включите один раз: Настройки → Приложения → Safari → Дополнения → Feature Flags → Contact Picker API. Пока не включено: в «Контактах» нажмите «Поделиться контактом» → «Сохранить в Файлы» и выберите файл здесь.','Контакттар тизмесин түз ачуу үчүн бир жолу күйгүзүңүз: Жөндөөлөр → Тиркемелер → Safari → Кошумча → Feature Flags → Contact Picker API. Ага чейин «Контакттардан» «Контакт менен бөлүшүү» → «Файлдарга сактоо» басып, файлды бул жерден тандаңыз.','Контактлар рўйхатини тўғридан очиш учун бир марта ёқинг: Созламалар → Иловалар → Safari → Қўшимча → Feature Flags → Contact Picker API. Унгача «Контактлар»да «Контакт билан улашиш» → «Файлларга сақлаш»ни босиб, файлни шу ерда танланг.','Rehberi doğrudan açmak için bir kez açın: Ayarlar → Uygulamalar → Safari → İleri Düzey → Feature Flags → Contact Picker API. O zamana kadar Kişiler’den kartı paylaşın (Kişiyi Paylaş → Dosyalar’a Kaydet) ve burada seçin.'],
+importVcf:['Choose contact card (.vcf)','Выбрать карточку контакта (.vcf)','Контакт карточкасын тандоо (.vcf)','Контакт карточкасини танлаш (.vcf)','Kişi kartı seç (.vcf)'],
+toCalendar:['Add reminders to iPhone Calendar','Добавить напоминания в Календарь iPhone','Эскертүүлөрдү iPhone Календарына кошуу','Эслатмаларни iPhone Тақвимига қўшиш','Hatırlatmaları iPhone Takvimine ekle'],
+calHow:['On iPhone, reminders go through the Calendar: at the set time it alerts you for each debtor whose date has come and repeats while overdue. The alert holds the ready WhatsApp link with the message. Add them again after you change dates.','На iPhone напоминания идут через Календарь: в назначенное время он сообщит о каждом должнике, у которого наступил срок, и будет повторять, пока долг просрочен. В уведомлении — готовая ссылка WhatsApp с текстом. После изменения дат добавьте их снова.','iPhoneдо эскертүүлөр Календарь аркылуу иштейт: белгиленген убакта мөөнөтү келген ар бир карызкор тууралуу эскертет жана мөөнөтү өткөнчө кайталайт. Эскертүүдө текст менен даяр WhatsApp шилтемеси бар. Күндөрдү өзгөрткөндөн кийин кайра кошуңуз.','iPhoneда эслатмалар Тақвим орқали ишлайди: белгиланган вақтда муддати келган ҳар бир қарздор ҳақида хабар беради ва муддати ўтганча такрорлайди. Хабарда матнли тайёр WhatsApp ҳаволаси бор. Саналарни ўзгартиргандан кейин қайта қўшинг.','iPhone’da hatırlatmalar Takvim üzerinden çalışır: belirlenen saatte tarihi gelen her borçlu için uyarır ve gecikme sürdükçe tekrarlar. Uyarıda mesajlı hazır WhatsApp bağlantısı vardır. Tarihleri değiştirdikten sonra yeniden ekleyin.'],
+backupDue:['No backup for a week or more.','Резервной копии не было неделю и больше.','Бир жумадан ашык камдык көчүрмө жок.','Бир ҳафтадан бери захира нусха йўқ.','Bir haftadır yedek yok.'],
+backupNow:['Save a copy now','Сохранить копию','Азыр көчүрмө сактоо','Ҳозир нусха сақлаш','Şimdi yedekle'],
+iosBackupHelp:['Download backup opens the share sheet: choose Save to Files → iCloud Drive, or Google Drive. Restore from the same file on any phone. The Android app’s .zip backup can be restored here too.','«Скачать копию» откроет меню «Поделиться»: выберите «Сохранить в Файлы» → iCloud Drive или Google Диск. Восстановить можно из этого файла на любом телефоне. Сюда можно восстановить и .zip-копию из приложения для Android.','«Көчүрмөнү жүктөө» «Бөлүшүү» менюсун ачат: «Файлдарга сактоо» → iCloud Drive же Google Дискти тандаңыз. Ошол файлдан каалаган телефондо калыбына келтирсе болот. Android тиркемесинин .zip көчүрмөсүн да бул жерге калыбына келтирсе болот.','«Нусхани юклаб олиш» «Улашиш» менюсини очади: «Файлларга сақлаш» → iCloud Drive ёки Google Дискни танланг. Шу файлдан исталган телефонда тиклаш мумкин. Android иловасининг .zip нусхасини ҳам шу ерга тиклаш мумкин.','“Yedeği indir” paylaşım menüsünü açar: Dosyalar’a Kaydet → iCloud Drive veya Google Drive’ı seçin. Aynı dosyadan her telefonda geri yükleyebilirsiniz. Android uygulamasının .zip yedeği de buraya yüklenebilir.'],
+never:['never','никогда','эч качан','ҳеч қачон','hiç']
+};
+const CATS=[['grocery','Grocery store','Продуктовый магазин','Азык-түлүк дүкөнү','Озиқ-овқат дўкони','Market'],['cafe','Cafe or canteen','Кафе или столовая','Кафе же ашкана','Кафе ёки ошхона','Kafe veya lokanta'],['bakery','Bakery','Пекарня','Нан бышыруучу жай','Нонвойхона','Fırın'],['jewelry','Jewelry','Ювелирный магазин','Зергер дүкөнү','Заргарлик дўкони','Kuyumcu'],['pharmacy','Pharmacy','Аптека','Дарыкана','Дорихона','Eczane'],['clothes','Clothing store','Магазин одежды','Кийим дүкөнү','Кийим дўкони','Giyim mağazası'],['tech','Electronics','Магазин техники','Техника дүкөнү','Техника дўкони','Elektronik'],['household','Household goods','Хозяйственные товары','Чарба товарлары','Хўжалик моллари','Ev eşyası'],['beauty','Beauty salon','Салон красоты','Сулуулук салону','Гўзаллик салони','Güzellik salonu'],['auto','Car service','Автосервис','Автосервис','Автосервис','Oto servis'],['building','Building materials','Стройматериалы','Курулуш материалдары','Қурилиш моллари','Yapı malzemeleri'],['wholesale','Wholesale','Оптовая торговля','Дүң соода','Улгуржи савдо','Toptan satış'],['services','Services','Услуги','Кызмат көрсөтүү','Хизматлар','Hizmetler'],['other','Other','Другое','Башка','Бошқа','Diğer']];
+/* measurement units: code, short [en,ru,ky,uz,tr], long [en,ru,ky,uz,tr] */
+const MUN=[
+['pcs',['pcs','шт','даана','дона','adet'],['Piece','Штука','Даана','Дона','Adet']],
+['kg',['kg','кг','кг','кг','kg'],['Kilogram','Килограмм','Килограмм','Килограмм','Kilogram']],
+['g',['g','г','г','г','g'],['Gram','Грамм','Грамм','Грамм','Gram']],
+['t',['t','т','т','т','t'],['Tonne','Тонна','Тонна','Тонна','Ton']],
+['l',['l','л','л','л','l'],['Litre','Литр','Литр','Литр','Litre']],
+['ml',['ml','мл','мл','мл','ml'],['Millilitre','Миллилитр','Миллилитр','Миллилитр','Mililitre']],
+['m',['m','м','м','м','m'],['Metre','Метр','Метр','Метр','Metre']],
+['cm',['cm','см','см','см','cm'],['Centimetre','Сантиметр','Сантиметр','Сантиметр','Santimetre']],
+['m2',['m²','м²','м²','м²','m²'],['Square metre','Квадратный метр','Чарчы метр','Квадрат метр','Metrekare']],
+['pack',['pack','упак','таңгак','қути','paket'],['Pack','Упаковка','Таңгак','Қути','Paket']],
+['box',['box','кор.','куту','яшик','koli'],['Box','Коробка','Куту','Яшик','Koli']],
+['pair',['pair','пар','жуп','жуфт','çift'],['Pair','Пара','Жуп','Жуфт','Çift']],
+['set',['set','набор','топтом','тўплам','set'],['Set','Набор','Топтом','Тўплам','Set']],
+['roll',['roll','рул','түрмөк','ўрам','rulo'],['Roll','Рулон','Түрмөк','Ўрам','Rulo']],
+['sheet',['sheet','л.','барак','варақ','yaprak'],['Sheet','Лист','Барак','Варақ','Yaprak']],
+['dozen',['doz','дюж','дюжина','дюжина','düzine'],['Dozen','Дюжина','Дюжина','Дюжина','Düzine']]];
+/* currencies: code, symbol, symbol-before, names [en,ru,ky,uz,tr] */
+const CURS=[
+['KGS','сом',0,['Kyrgyz som','Кыргызский сом','Кыргыз сому','Қирғиз сўми','Kırgız somu']],
+['USD','$',1,['US dollar','Доллар США','АКШ доллары','АҚШ доллари','ABD doları']],
+['EUR','€',1,['Euro','Евро','Евро','Евро','Euro']],
+['RUB','₽',0,['Russian rouble','Российский рубль','Орус рубли','Россия рубли','Rus rublesi']],
+['KZT','₸',0,['Kazakh tenge','Казахский тенге','Казак теңгеси','Қозоқ тенгеси','Kazak tengesi']],
+['UZS','сўм',0,['Uzbek sum','Узбекский сум','Өзбек сому','Ўзбек сўми','Özbek somu']],
+['TRY','₺',1,['Turkish lira','Турецкая лира','Түрк лирасы','Турк лираси','Türk lirası']],
+['CNY','¥',1,['Chinese yuan','Китайский юань','Кытай юаны','Хитой юани','Çin yuanı']],
+['TJS','смн',0,['Tajik somoni','Таджикский сомони','Тажик сомониси','Тожик сомонийси','Tacik somonisi']],
+['KRW','₩',1,['Korean won','Южнокорейская вона','Корей вонасы','Корея вонаси','Kore wonu']]];
+const LANGS=[['en','English'],['ru','Русский'],['ky','Кыргызча'],['uz','Ўзбекча'],['tr','Türkçe']];
+const LI={en:1,ru:2,ky:3,uz:4,tr:5},LOC={en:'en-GB',ru:'ru-RU',ky:'ky-KG',uz:'uz-Cyrl-UZ',tr:'tr-TR'};
+
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36);
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ds(new Date());
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const ago=n=>addDays(today(),-n);
+const dayDiff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const AND=window.Android||null;
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const HOSTED=!AND&&!(window.claude&&window.claude.use);
+const MEDIA_BASE='https://appassets.androidplatform.net/media/';
+let S,unlocked=false;
+const UI={tab:'customers',q:'',filter:'all',sort:'new',period:'month',rperiod:'month',pq:'',low:false,dside:'get',dtab:'late',dsort:'amount',sel:new Set(),hf:null};
+const t=k=>{const r=L[k];return r?(r[LI[S.lang]-1]??r[0]):k};
+const lix=()=>LI[S.lang]-1;
+const B=()=>S.biz.find(b=>b.id===S.cur)||S.biz[0];
+const nf=v=>new Intl.NumberFormat(S.lang==='en'?'en-US':S.lang==='tr'?'tr-TR':'ru-RU',{maximumFractionDigits:3}).format(v);
+const isMeas=u=>MUN.some(m=>m[0]===u);
+const mu=u=>MUN.find(m=>m[0]===u)||MUN[0];
+const unitShort=u=>mu(u)[1][lix()];
+const unitLong=u=>mu(u)[2][lix()];
+const curOf=k=>CURS.find(c=>c[0]===k)||[k,k,0,[k,k,k,k,k]];
+const curSym=k=>curOf(k)[1];
+const keyOf=x=>isMeas(x.unit)?x.unit+'|'+(x.item||'').trim():(x.unit||B().currency);
+const unitLabel=(u,item)=>isMeas(u)?unitShort(u)+(item?' · '+item:''):u+' · '+curSym(u);
+const fmtRaw=(k,v)=>{const s=v<0?'−':'';if(k.includes('|')){const [u,it]=k.split('|');return s+nf(Math.abs(v))+' '+unitShort(u)+(it?' '+it:'')}const c=curOf(k),n=nf(Math.abs(v));return s+(c[2]?c[1]+n:n+' '+c[1])};
+const fmt=(k,v)=>esc(fmtRaw(k,v));
+const money=(v,k)=>fmt(k||B().currency,v);
+const fdate=s=>{if(!s)return'';if(s===today())return t('today');if(s===ago(1))return t('yesterday');return pd(s).toLocaleDateString(LOC[S.lang],{day:'numeric',month:'short',year:s.slice(0,4)===today().slice(0,4)?undefined:'numeric'})};
+const startOf=p=>{const d=new Date();if(p==='today')return today();if(p==='week'){d.setDate(d.getDate()-(d.getDay()+6)%7);return ds(d)}if(p==='month')return today().slice(0,8)+'01';if(p==='year')return today().slice(0,5)+'01-01';return''};
+const inP=(s,p)=>p==='all'||(s>=startOf(p)&&s<=today());
+const sum=(a,f)=>a.reduce((x,y)=>x+f(y),0);
+const parseAmt=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(n)?Math.round(n*1000)/1000:NaN};
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+function balMap(cid){const m={};for(const e of B().entries)if(e.cid===cid){const k=keyOf(e);m[k]=(m[k]||0)+(e.kind==='gave'?e.amt:-e.amt)}for(const k in m){m[k]=Math.round(m[k]*1000)/1000;if(!m[k])delete m[k]}return m}
+const side=(m,s)=>{const r={};for(const k in m)if(s==='get'?m[k]>0:m[k]<0)r[k]=Math.abs(m[k]);return r};
+const mainV=m=>m[B().currency]??Object.values(m)[0]??0;
+function totals(s){const r={};for(const c of B().customers){const m=side(balMap(c.id),s);for(const k in m)r[k]=(r[k]||0)+m[k]}return r}
+const msum=m=>Object.keys(m).length?Object.entries(m).map(([k,v])=>fmt(k,v)).join('<br>'):money(0);
+const lines=m=>Object.keys(m).length?Object.entries(m).map(([k,v])=>`<span class="${v>0?'pos':'neg'}">${fmt(k,Math.abs(v))}</span>`).join('<br>'):'<span class="mut">0</span>';
+const stockOf=pid=>sum(B().moves.filter(m=>m.pid===pid),m=>m.kind==='in'?m.qty:-m.qty);
+const initial=n=>esc((String(n).trim()[0]||'?').toUpperCase());
+const mAttr=m=>esc(JSON.stringify(m));
+const avatar=(c,cls='')=>`<span class="av ${cls}">${c.photo?`<img data-mid="${mAttr(c.photo)}" alt="">`:initial(c.name)}</span>`;
+
+/* ---------- icons ---------- */
+const I={
+ back:'<path d="M15 5l-7 7 7 7"/>',close:'<path d="M6 6l12 12M18 6 6 18"/>',chev:'<path d="M9 5l7 7-7 7"/>',down:'<path d="M6 9l6 6 6-6"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+ person:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.3 4-6.8 8-6.8s7.4 2.5 8 6.8"/>',addp:'<circle cx="10" cy="8" r="4"/><path d="M2.5 21c.6-4.3 3.8-6.8 7.5-6.8 1.6 0 3 .4 4.2 1.2M18 14v6M15 17h6"/>',
+ contact:'<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M7.5 17.5c.8-2 2.5-3 4.5-3s3.7 1 4.5 3"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+ dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+ share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
+ store:'<path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',sync:'<path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',layers:'<path d="M12 3 3 8l9 5 9-5zM3 13l9 5 9-5"/>',media:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/>',
+ photo:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
+ voice:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',gallery:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+ clip:'<path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+ sms:'<path d="M4 5h16v11H9l-5 4z"/>',finger:'<path d="M12 11v4c0 2-.6 3.6-1.6 5M8.2 9.2A4 4 0 0 1 16 11v2.5c0 2.5-.6 4.6-1.7 6.5M5.3 7.6A8 8 0 0 1 19.6 9M4.5 12.5a8 8 0 0 0 0 0V12a7.5 7.5 0 0 1 .4-2.4M8 12v2c0 2.3-.8 4.3-2.2 5.8M19.8 13.5c0 1.9-.3 3.6-.9 5.2"/>',sort:'<path d="M7 4v16M3 16l4 4 4-4M14 6h7M14 11h5M14 16h3"/>'};
+const ic=(n,s=24,w=1.9)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+/* tab icons: outline when idle, filled when active (Instagram style) */
+const TABI={
+ customers:{b:'<path d="M3 10.6 12 3l9 7.6V20a1 1 0 0 1-1 1h-5v-6.5h-6V21H4a1 1 0 0 1-1-1z"/>',d:''},
+ debts:{b:'<path d="M6 2.8h12a1 1 0 0 1 1 1V21l-3.5-2-3.5 2-3.5-2L5 21V3.8a1 1 0 0 1 1-1z"/>',d:'<path d="M9 8.5h6M9 12.5h6"/>'},
+ cashbook:{b:'<rect x="2.5" y="5.5" width="19" height="14" rx="3"/>',d:'<path d="M2.5 10h19M15.5 15h2.5"/>'},
+ stock:{b:'<path d="M12 2.8 21 7.5v9L12 21.2 3 16.5v-9z"/>',d:'<path d="M3.4 7.7 12 12l8.6-4.3M12 12v9"/>'},
+ reports:{b:'<rect x="3" y="12" width="4.6" height="9" rx="1.2"/><rect x="9.7" y="4" width="4.6" height="17" rx="1.2"/><rect x="16.4" y="9" width="4.6" height="12" rx="1.2"/>',d:''},
+ profile:{b:'<circle cx="12" cy="8" r="4.2"/><path d="M3.8 21c.6-4.3 4-6.8 8.2-6.8s7.6 2.5 8.2 6.8z"/>',d:''}};
+const tabIcon=(k,on)=>`<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="${on?2:1.8}">${TABI[k].b}</g><g fill="none" stroke="${on?'#fff':'currentColor'}" stroke-width="1.8">${TABI[k].d}</g></svg>`;
+const emptyPic=`<svg width="120" height="96" viewBox="0 0 120 96" fill="none"><rect x="26" y="10" width="68" height="78" rx="10" fill="#E6F8F0"/><rect x="38" y="4" width="44" height="14" rx="7" fill="#0BBF7F"/><path d="M42 40h36M42 52h36M42 64h22" stroke="#0BBF7F" stroke-width="5" stroke-linecap="round" opacity=".45"/></svg>`;
+
+/* ---------- media store: private to the app (Android files dir, or browser IndexedDB) ---------- */
+const MS={db:null,urls:{},
+ open(){return this.db||(this.db=new Promise((res,rej)=>{try{const r=indexedDB.open('esep-media',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))},
+ async tx(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const x=db.transaction('m',mode),st=x.objectStore('m');const r=fn(st);x.oncomplete=()=>res(r&&r.result);x.onerror=()=>rej(x.error)})},
+ async putBlob(blob,type){const id=uid(),ext=(blob.type.split('/')[1]||'bin').split(';')[0].replace('jpeg','jpg').replace('quicktime','mov').replace('x-m4a','m4a');const m={id,type,mime:blob.type,size:blob.size,ext};
+  if(AND){const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(blob)});AND.saveMediaB64(id+'.'+ext,b64)}else await this.tx('readwrite',st=>st.put(blob,id));return m},
+ async url(m){if(m.src)return m.src;if(AND)return MEDIA_BASE+m.id+'.'+m.ext;if(this.urls[m.id])return this.urls[m.id];try{const b=await this.tx('readonly',st=>st.get(m.id));return b?(this.urls[m.id]=URL.createObjectURL(b)):''}catch(e){return''}},
+ async del(m){if(!m||m.src)return;try{if(AND)AND.deleteMedia(m.id+'.'+m.ext);else await this.tx('readwrite',st=>st.delete(m.id))}catch(e){}},
+ async getBlob(m){return this.tx('readonly',st=>st.get(m.id))}};
+const allMedia=()=>S.biz.flatMap(b=>[...b.entries,...b.cash,...b.moves,...b.products].flatMap(x=>x.media||[]).concat(b.customers.filter(c=>c.photo).map(c=>c.photo)));
+async function hydrate(root){for(const el of (root||document).querySelectorAll('[data-mid]')){let m;try{m=JSON.parse(el.dataset.mid)}catch(e){continue}el.removeAttribute('data-mid');const u=await MS.url(m);if(u)el.src=u}}
+const pend={};let reqN=0;
+window.__media=(rid,json,err)=>{const p=pend[rid];delete pend[rid];if(p)p(json?JSON.parse(json):null,err)};
+const nativeCapture=kind=>new Promise(res=>{const r='r'+(++reqN);pend[r]=(m,e)=>{if(e)toast(e);res(m)};AND.captureMedia(kind,S.set.media,r)});
+async function shrinkImage(file,max=1600){
+ if(S.set.media==='original'&&max>=1600||!/^image\/(jpeg|png|webp)/.test(file.type))return file;
+ try{const bmp=await createImageBitmap(file);const s=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.78));return b&&b.size<file.size?b:file}catch(e){return file}}
+function pickFile(accept,capture){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=accept;if(capture)i.setAttribute('capture',capture);i.style.display='none';document.body.append(i);i.addEventListener('change',()=>{res(i.files[0]||null);i.remove()});i.click()})}
+async function capture(kind){
+ if(kind==='voice')return recordVoice();
+ if(AND)return nativeCapture(kind==='avatarCam'?'photo':kind==='avatarGal'?'gallery':kind);
+ const f=await pickFile(kind==='photo'||kind==='avatarCam'?'image/*':kind==='video'?'video/*':kind==='avatarGal'?'image/*':'image/*,video/*',kind==='gallery'||kind==='avatarGal'?'':'environment');if(!f)return null;
+ const type=f.type.startsWith('video')?'video':f.type.startsWith('audio')?'audio':'image';
+ return MS.putBlob(type==='image'?await shrinkImage(f,kind.startsWith('avatar')?600:1600):f,type);
+}
+function recordVoice(){return new Promise(async res=>{
+ let rec,stream,chunks=[],t0,tm,done=false;
+ const finish=m=>{if(done)return;done=true;clearInterval(tm);try{stream&&stream.getTracks().forEach(x=>x.stop())}catch(e){}$('#vr')?.remove();res(m)};
+ const Lr=document.createElement('div');Lr.className='ov';Lr.id='vr';Lr.style.zIndex=25;
+ Lr.innerHTML=`<div class="sheet"><h2>${t('voice')}</h2><div class="rec"><span class="rdot" hidden></span><b id="vt">0:00</b><p id="vm" class="mut" style="margin:0 20px;text-align:center"></p></div><div class="acts"><button type="button" class="btn ghost" id="vc">${t('cancel')}</button><button type="button" class="btn red" id="vs">${t('startRec')}</button></div></div>`;
+ document.body.append(Lr);
+ Lr.querySelector('#vc').onclick=()=>{try{rec&&rec.state!=='inactive'&&(rec.onstop=null,rec.stop())}catch(e){}finish(null)};
+ const fallback=()=>{$('#vm').textContent=t('micBlocked');const b=$('#vs');b.textContent=t('chooseAudio');b.onclick=async()=>{const f=await pickFile('audio/*','');finish(f?await MS.putBlob(f,'audio'):null)}};
+ $('#vs').onclick=async()=>{
+  if(rec){rec.stop();return}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return fallback()}
+  const mt=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(x=>window.MediaRecorder&&MediaRecorder.isTypeSupported(x))||'';
+  try{rec=new MediaRecorder(stream,mt?{mimeType:mt,audioBitsPerSecond:S.set.media==='original'?128000:32000}:undefined)}catch(e){return fallback()}
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  rec.onstop=async()=>{const blob=new Blob(chunks,{type:(rec.mimeType||'audio/webm').split(';')[0]});finish(blob.size?await MS.putBlob(blob,'audio'):null)};
+  rec.start();t0=Date.now();Lr.querySelector('.rdot').hidden=false;$('#vm').textContent=t('recording');$('#vs').textContent=t('stopRec');
+  tm=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#vt').textContent=Math.floor(s/60)+':'+pad(s%60)},250);
+ };
+})}
+const mediaThumb=m=>m.type==='image'?`<img data-mid="${mAttr(m)}" alt="">`:m.type==='video'?`<video data-mid="${mAttr(m)}" muted playsinline preload="metadata"></video>`:ic('voice',28);
+const mediaField=()=>`<div class="f"><span class="flab">${t('media')}</span><div class="mbtns">${['photo','video','voice','gallery'].map(k=>`<button type="button" data-cap="${k}">${ic(k,24)}${t(k==='photo'?'camera':k)}</button>`).join('')}</div><div class="mlist" data-ml></div></div>`;
+function wireMedia(f,ctx){
+ const box=f.querySelector('[data-ml]');if(!box)return;
+ const draw=()=>{box.innerHTML=ctx.list.map((m,i)=>m.type==='audio'?`<div class="mi au"><audio controls data-mid="${mAttr(m)}"></audio><small>${t('voice')} · ${kb(m.size||0)}</small><button type="button" class="x" data-rm="${i}" aria-label="${t('removeMedia')}">×</button></div>`:`<div class="mi"><button type="button" class="pv" data-view="${i}">${mediaThumb(m)}</button><small>${t(m.type==='video'?'video':'camera')} · ${kb(m.size||0)}</small><button type="button" class="x" data-rm="${i}" aria-label="${t('removeMedia')}">×</button></div>`).join('');hydrate(box)};
+ draw();
+ f.querySelectorAll('[data-cap]').forEach(b=>b.addEventListener('click',async()=>{const old=b.innerHTML;b.disabled=true;b.innerHTML=t('processing');try{const m=await capture(b.dataset.cap);if(m){ctx.list.push(m);ctx.added.push(m);draw()}}finally{b.disabled=false;b.innerHTML=old}}));
+ box.addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r){const m=ctx.list.splice(+r.dataset.rm,1)[0];ctx.removed.push(m);draw();return}const v=e.target.closest('[data-view]');if(v)viewMedia(ctx.list[+v.dataset.view])});
+}
+const mediaCtx=list=>({list:[...(list||[])],added:[],removed:[]});
+const commitMedia=ctx=>{ctx.removed.forEach(m=>MS.del(m));ctx.done=true;return ctx.list};
+const dropMedia=ctx=>{if(!ctx.done)ctx.added.forEach(m=>MS.del(m))};
+function viewMedia(m){const Lv=document.createElement('div');Lv.className='ov';Lv.style.zIndex=26;Lv.innerHTML=`<div class="sheet viewer" style="padding-left:16px;padding-right:16px">${m.type==='video'?`<video controls playsinline data-mid="${mAttr(m)}"></video>`:m.type==='audio'?`<audio controls data-mid="${mAttr(m)}" style="width:100%"></audio>`:`<img data-mid="${mAttr(m)}" alt="">`}<div class="acts" style="margin:10px 0 0"><button type="button" class="btn ghost">OK</button></div></div>`;document.body.append(Lv);hydrate(Lv);Lv.addEventListener('click',e=>{if(e.target===Lv||e.target.closest('.btn'))Lv.remove()})}
+const clipBadge=x=>(x.media&&x.media.length)?` <span class="clip">${ic('clip',14)}${x.media.length}</span>`:'';
+const delMediaOf=xs=>xs.forEach(x=>{(x.media||[]).forEach(m=>MS.del(m));if(x.photo)MS.del(x.photo)});
+
+/* ---------- data ---------- */
+const LS='esep-book-v1';let docRef=null,saveT=null,writing=false,pending=false,syncT=null,planT=null;
+const DEF_SET=()=>({media:'reduced'});const DEF_REM=()=>({auto:false,time:'10:00',every:3,channel:'whatsapp',autoSms:false});
+function newBiz(name,type='grocery',currency='KGS'){return{id:uid(),name,type,currency,address:'',customers:[],entries:[],cash:[],products:[],moves:[]}}
+function seed(){
+ const b=newBiz('Айгүл дүкөнү');const c=(n,p,a,d,extra)=>{const x={id:uid(),name:n,phone:p,address:a,created:ago(d),...extra};b.customers.push(x);return x.id};
+ const e=(cid,kind,amt,d,note,due,unit,item)=>b.entries.push({id:uid(),cid,kind,amt,unit:unit||'KGS',item:item||'',date:ago(d),due:due||'',note:note||'',media:[],ts:Date.now()-d*864e5});
+ const k1=c('Бакыт Асанов','+996 555 123 456','Ак-Өргө, 12',40,{collect:ago(2)}),k2=c('Нургүл Токтосунова','+996 700 445 210','',25,{collect:today()}),k3=c('Эрлан (поставщик)','+996 777 908 311','Дордой базар',30,{payDate:addDays(today(),5)}),k4=c('Айбек','+996 552 330 118','',12),k5=c('Жыпар (зергер)','+996 709 112 233','',20,{collect:addDays(today(),9)}),k6=c('Курманбек (курулуш)','+996 550 771 902','',9);
+ e(k1,'gave',1850,20,'Нан, сүт, шекер');e(k1,'got',1000,9,'');e(k1,'gave',640,6,'Чай, май');
+ e(k2,'gave',2400,15,'Ун 1 кап');e(k2,'got',500,6,'Накталай');
+ e(k3,'got',12000,10,'Товар келди, кийин төлөйм');e(k3,'gave',7000,4,'Бир бөлүгү');e(k3,'got',300,8,'Кытай товары',null,'USD');
+ e(k4,'gave',780,8,'');e(k4,'got',780,3,'');
+ e(k5,'gave',5,11,'Шакек үчүн','','g','алтын');e(k5,'gave',200,11,'Иштетүү акысы','','USD');
+ e(k6,'gave',12,6,'Цемент','','pack','цемент');e(k6,'gave',35,6,'Кабель','','m','кабель 2.5');e(k6,'got',4,2,'Кайтарды','','pack','цемент');
+ const ca=(kind,amt,d,method,note)=>b.cash.push({id:uid(),kind,amt,unit:'KGS',date:ago(d),method,note,media:[],ts:Date.now()-d*864e5});
+ [[0,4200,'cash'],[0,1650,'online'],[1,5100,'cash'],[2,3800,'cash'],[2,900,'online'],[3,4600,'cash'],[5,3950,'cash'],[6,2700,'online']].forEach(([d,a,m])=>ca('in',a,d,m,'Күнүмдүк сатуу'));
+ ca('out',1500,1,'cash','Ижара (бөлүгү)');ca('out',600,3,'online','Электр');ca('out',2300,5,'cash','Нан цехи');
+ const p=(name,unit,sale,cost,low,q,d)=>{const x={id:uid(),name,unit,sale,cost,low,created:ago(d),media:[]};b.products.push(x);b.moves.push({id:uid(),pid:x.id,kind:'in',qty:q,price:cost,cost,date:ago(d),media:[],ts:Date.now()-d*864e5});return x};
+ const pr=[p('Нан','pcs',30,22,10,80,7),p('Сүт 1 л','pcs',85,70,6,40,7),p('Шекер','kg',95,80,5,50,7),p('Кара чай','pack',180,140,4,12,7)];
+ const sell=(x,q,d)=>b.moves.push({id:uid(),pid:x.id,kind:'out',qty:q,price:x.sale,cost:x.cost,date:ago(d),media:[],ts:Date.now()-d*864e5});
+ sell(pr[0],22,4);sell(pr[0],25,1);sell(pr[0],18,0);sell(pr[1],14,3);sell(pr[1],12,0);sell(pr[2],9,2);sell(pr[3],9,1);
+ const lg=(navigator.language||'en').slice(0,2);
+ return{v:2,lang:LI[lg]?lg:'ru',cur:b.id,pin:'',tpl:'',sample:true,ts:Date.now(),set:DEF_SET(),rem:DEF_REM(),remLog:{},biz:[b]};
+}
+function migrate(s){
+ if(!s||!Array.isArray(s.biz)||!s.biz.length)return null;
+ s.set=s.set||DEF_SET();s.rem={...DEF_REM(),...(s.rem||{})};s.remLog=s.remLog||{};if(!LI[s.lang])s.lang='ru';
+ for(const b of s.biz){for(const k of ['customers','entries','cash','products','moves'])b[k]=b[k]||[];
+  for(const x of [...b.entries,...b.cash,...b.moves]){if(x.unit===undefined&&!x.pid)x.unit=b.currency;x.media=x.media||[];if(x.photo){x.media.push({id:'l'+uid(),type:'image',src:x.photo,size:Math.round(x.photo.length*.75)});delete x.photo}}
+  for(const p of b.products){p.media=p.media||[];if(p.photo){p.media=[{id:'l'+uid(),type:'image',src:p.photo}];delete p.photo}}}
+ s.v=2;return s;
+}
+function load(){try{const j=migrate(JSON.parse(localStorage.getItem(LS)));if(j)return j}catch(e){}return seed()}
+function save(){S.ts=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Storage full')}
+ if(docRef){clearTimeout(saveT);saveT=setTimeout(pushDb,700)}
+ if(AND){clearTimeout(planT);planT=setTimeout(sendPlan,400);try{if(JSON.parse(AND.syncInfo()).auto){clearTimeout(syncT);syncT=setTimeout(()=>AND.syncNow(JSON.stringify(S),false),8000)}}catch(e){}}}
+async function pushDb(){if(writing){pending=true;return}writing=true;try{await docRef.set({json:JSON.stringify(S),ts:S.ts})}catch(e){docRef=null}writing=false;if(pending){pending=false;pushDb()}}
+async function connect(){
+ if(AND)return;
+ try{const cl=window.claude;if(!cl||!cl.use)return;const db=await cl.use('db');const user=await cl.use('user');if(!db||!user)return;
+  const id=await user.id();if(!id)return;const ref=db.collection('data/users/'+id).doc('esep');
+  const snap=await ref.get();const d=snap&&(typeof snap.data==='function'?snap.data():snap);docRef=ref;
+  if(d&&d.json){const r=migrate(JSON.parse(d.json));if(r&&(r.ts||0)>(S.ts||0)){S=r;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(S.pin&&!unlocked)lock();render()}else pushDb()}else pushDb();
+ }catch(e){docRef=null}
+}
+
+/* ---------- small UI pieces ---------- */
+function toast(m){$('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2300)}
+let onCancel=null;
+function sheet(html,onSubmit,onOpen,cancelFn){
+ onCancel=cancelFn||null;
+ const Ly=$('#layer');Ly.innerHTML=`<div class="ov" id="ov"><form class="sheet" id="sh" novalidate>${html}</form></div>`;
+ const f=$('#sh');f.addEventListener('submit',ev=>{ev.preventDefault();if(onSubmit&&onSubmit(new FormData(f),f)!==false){onCancel=null;close()}});
+ $('#ov').addEventListener('click',ev=>{if(ev.target.id==='ov')close()});
+ f.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>close()));
+ onOpen&&onOpen(f);
+}
+function close(){if(onCancel){const c=onCancel;onCancel=null;c()}$('#layer').innerHTML=''}
+function ask(text,ok,danger=true){return new Promise(res=>{let r=false;sheet(`<h2>${esc(text)}</h2><div class="acts"><button type="button" class="btn ghost" data-close>${t('cancel')}</button><button class="btn ${danger?'red':''}">${esc(ok)}</button></div>`,()=>{r=true;res(true)},null,()=>{if(!r)res(false)})})}
+function err(f,name,msg){const el=f.querySelector(`[name="${name}"]`);if(!el){toast(msg);return false}el.setCustomValidity(msg);el.reportValidity();el.addEventListener('input',()=>el.setCustomValidity(''),{once:true});toast(msg);return false}
+const fInp=(name,label,val='',type='text',extra='')=>`<label class="f"><span>${label}</span><input class="inp" name="${name}" type="${type}" value="${esc(val)}" ${extra}></label>`;
+const fSel=(name,label,opts,val)=>`<label class="f"><span>${label}</span><select class="sel" name="${name}">${opts.map(o=>`<option value="${esc(o[0])}"${o[0]===val?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`;
+const seg=(name,opts,val,cls='')=>`<div class="seg ${cls}">${opts.map(o=>`<label><input type="radio" name="${name}" value="${o[0]}"${o[0]===val?' checked':''}><span>${o[1]}</span></label>`).join('')}</div>`;
+const tgl=(id,label,on)=>`<label class="tg"><span>${label}</span><input type="checkbox" id="${id}"${on?' checked':''}></label>`;
+
+/* unit / currency picker with search */
+function unitPicker(cur,onPick,curOnly){
+ const build=q=>{q=(q||'').toLowerCase();const m=s=>!q||s.toLowerCase().includes(q);
+  const cs=CURS.filter(c=>m(c[0]+' '+c[1]+' '+c[3].join(' '))).map(c=>`<button type="button" class="opt${cur===c[0]?' on':''}" data-u="${c[0]}"><span class="rd"></span>${esc(c[3][lix()])}<small>${c[0]} · ${esc(c[1])}</small></button>`).join('');
+  const us=curOnly?'':MUN.filter(u=>m(u[0]+' '+u[1].join(' ')+' '+u[2].join(' '))).map(u=>`<button type="button" class="opt${cur===u[0]?' on':''}" data-u="${u[0]}"><span class="rd"></span>${esc(u[2][lix()])}<small>${esc(u[1][lix()])}</small></button>`).join('');
+  return (cs?`<div class="ghead">${t('currencies')}</div>${cs}`:'')+(us?`<div class="ghead">${t('measure')}</div>${us}`:'')||`<p class="empty">${t('noResults')}</p>`};
+ sheet(`<h2>${curOnly?t('curOnly'):t('unitOf')}</h2><div class="srch" style="margin-top:0">${ic('search',20)}<input type="search" id="uq" placeholder="${t('searchShort')}"></div><div id="ul">${build('')}</div>`,null,f=>{
+  f.querySelector('#uq').addEventListener('input',e=>{f.querySelector('#ul').innerHTML=build(e.target.value)});
+  f.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b){onPick(b.dataset.u);close()}})});
+}
+
+/* calculator keypad for amounts */
+function calc(s){
+ s=String(s).replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+ if(!/^[\d.+\-*/%]*$/.test(s)||!s)return NaN;
+ const tk=s.match(/\d*\.?\d+%?|[+\-*/]/g);if(!tk)return NaN;
+ const out=[],ops=[],pr={'+':1,'-':1,'*':2,'/':2};
+ const ap=()=>{const b=out.pop(),a=out.pop(),o=ops.pop();if(a===undefined||b===undefined)throw 0;out.push(o==='+'?a+b:o==='-'?a-b:o==='*'?a*b:a/b)};
+ try{let prev='op';for(const x of tk){if(pr[x]){if(prev==='op'){if(x==='-'){out.push(0)}else continue}while(ops.length&&pr[ops[ops.length-1]]>=pr[x])ap();ops.push(x);prev='op'}else{out.push(x.endsWith('%')?parseFloat(x)/100:parseFloat(x));prev='n'}}
+  while(ops.length)ap();const v=out.pop();return isFinite(v)?Math.round(v*1000)/1000:NaN}catch(e){return NaN}}
+function amountBox(val,unitHtml){return `<div class="amtbox" data-amtbox><div class="v num${val?'':' ph'}" data-amtv tabindex="0" role="textbox" aria-label="${t('amount')}">${val?esc(nf(val)):t('amount')}</div>${unitHtml||''}</div><input type="hidden" name="amt" value="${esc(val||'')}">`}
+function wireKeypad(f,start){
+ const box=f.querySelector('[data-amtbox]'),v=f.querySelector('[data-amtv]'),hid=f.querySelector('[name=amt]');if(!box)return;
+ let expr=hid.value?String(hid.value):'';
+ const kp=document.createElement('div');kp.className='kp';kp.hidden=true;
+ const K=['C','%','÷','⌫','7','8','9','×','4','5','6','−','1','2','3','+','00','0','.','='];
+ kp.innerHTML=`<div>${K.map(k=>`<button type="button" data-k="${k}" class="${'÷×−+%'.includes(k)?'op':k==='='?'eq':k==='C'||k==='⌫'?'op':''}">${k}</button>`).join('')}</div>`;
+ document.body.append(kp);f._kp=kp;
+ const foot=document.querySelector('.foot');
+ const paint=()=>{const has=/[+\-−×÷*/%]/.test(expr.slice(1));v.textContent=expr?expr:t('amount');v.classList.toggle('ph',!expr);hid.value=has?calc(expr):(expr?parseAmt(expr):'');kp.querySelector('.eq').textContent=has?'=':'✓'};
+ const open=()=>{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();kp.hidden=false;box.classList.add('on');if(foot)foot.hidden=true;setTimeout(()=>box.scrollIntoView({block:'center',behavior:'smooth'}),50)};
+ const shut=()=>{kp.hidden=true;box.classList.remove('on');if(foot)foot.hidden=false;const r=calc(expr);if(expr&&!isNaN(r)){expr=String(r);paint()}};
+ kp.addEventListener('click',e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;
+  if(k==='C')expr='';else if(k==='⌫')expr=expr.slice(0,-1);else if(k==='='){const r=calc(expr);if(/[+\-−×÷%]/.test(expr.slice(1))&&!isNaN(r)){expr=String(r)}else{shut();return}}
+  else if('÷×−+'.includes(k)){if(!expr&&k!=='−')return;if(/[÷×−+]$/.test(expr))expr=expr.slice(0,-1);expr+=k}
+  else if(k==='%'){if(/\d$/.test(expr))expr+='%'}
+  else if(k==='.'){const lastNum=expr.split(/[÷×−+]/).pop();if(!lastNum.includes('.'))expr+=(lastNum?'':'0')+'.'}
+  else{if(expr.length<24)expr+=k}
+  paint()});
+ v.addEventListener('click',open);v.addEventListener('keydown',e=>{if(e.key==='Enter')open()});
+ f.addEventListener('focusin',e=>{if(e.target.matches('input,textarea,select'))shut()});
+ f._kpShut=shut;paint();if(start)open();
+}
+
+/* ---------- reminders ---------- */
+const digits=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===9)d='996'+d;if(d.length===10&&d[0]==='0')d='996'+d.slice(1);return d};
+function lastDue(c,s){const k=s==='get'?'gave':'got';return B().entries.filter(e=>e.cid===c.id&&e.kind===k&&e.due).map(e=>e.due).sort().pop()||''}
+const dDate=(c,s)=>(s==='get'?c.collect:c.payDate)||lastDue(c,s);
+function msgFor(c){const m=side(balMap(c.id),'get');const amt=Object.entries(m).map(([k,v])=>fmtRaw(k,v)).join(', ')||fmtRaw(B().currency,0);const due=dDate(c,'get');
+ return (S.tpl||t('tplDefault')).replace(/\{name\}/g,c.name).replace(/\{amount\}/g,amt).replace(/\{business\}/g,B().name).replace(/\{due\}/g,due?fdate(due):'')}
+const waLink=(c,m)=>`https://wa.me/${digits(c.phone)}?text=${encodeURIComponent(m)}`;
+const tgLink=m=>`https://t.me/share/url?url=%20&text=${encodeURIComponent(m)}`;
+const tgPhoneLink=(c,m)=>`https://t.me/+${digits(c.phone)}?text=${encodeURIComponent(m)}`;
+const MSG_APPS=[['com.whatsapp','WhatsApp','wa'],['com.whatsapp.w4b','WhatsApp Business','wa'],['org.telegram.messenger','Telegram','tg'],['org.telegram.messenger.web','Telegram','tg'],['org.thunderdog.challegram','Telegram X','tg']];
+let APPS=null;const apps=()=>{if(APPS)return APPS;try{APPS=AND?JSON.parse(AND.apps()):[]}catch(e){APPS=[]}return APPS};
+const appUrl=(kind,c,m)=>kind==='wa'?`https://api.whatsapp.com/send?phone=${digits(c.phone)}&text=${encodeURIComponent(m)}`:`tg://resolve?phone=${digits(c.phone)}&text=${encodeURIComponent(m)}`;
+const smsLink=(c,m)=>`sms:+${digits(c.phone)}${IOS?'&':'?'}body=${encodeURIComponent(m)}`;
+function sendRow(c){const m=msgFor(c),d=digits(c.phone);
+ let ms='';
+ if(AND){const inst=apps();const list=MSG_APPS.filter(a=>inst.includes(a[0]));
+  ms=d?list.map(a=>`<button type="button" class="${a[2]==='wa'?'wa':'tgm'}" data-open="${a[0]}" data-url="${esc(appUrl(a[2],c,m))}" data-sent="${c.id}">${esc(a[1])}</button>`).join(''):'';
+  if(!d||!list.some(a=>a[2]==='tg'))ms+=`<button type="button" class="tgm" data-open="" data-url="${esc(d?tgPhoneLink(c,m):tgLink(m))}" data-sent="${c.id}">Telegram</button>`;
+  if(d&&!list.some(a=>a[2]==='wa'))ms=`<button type="button" class="wa" data-open="" data-url="${esc(waLink(c,m))}" data-sent="${c.id}">WhatsApp</button>`+ms}
+ else ms=(d?`<a class="wa" href="${waLink(c,m)}" target="_blank" rel="noopener" data-sent="${c.id}">WhatsApp</a>`:'')+`<a class="tgm" href="${d?tgPhoneLink(c,m):tgLink(m)}" target="_blank" rel="noopener" data-sent="${c.id}">Telegram</a>`;
+ return `<div class="sendrow">${ms}${d?`<a href="${smsLink(c,m)}" data-sent="${c.id}">${ic('sms',18)} SMS</a>`:''}<button type="button" data-copy="${esc(m)}">${ic('copy',18)} ${t('copyText')}</button>${AND?`<button type="button" data-share="${esc(m)}">${ic('share',18)} ${t('share')}</button>`:''}</div>`}
+async function copy(txt){if(AND){AND.copy(txt);toast(t('copied'));return}try{await navigator.clipboard.writeText(txt);toast(t('copied'))}catch(e){sheet(`<h2>${t('copyText')}</h2><div class="f"><textarea class="inp" rows="6" readonly>${esc(txt)}</textarea></div><div class="acts"><button type="button" class="btn ghost" data-close>OK</button></div>`)}}
+function shareText(txt){if(AND)AND.shareText(txt);else copy(txt)}
+function remindSheet(c){const m=side(balMap(c.id),'get');sheet(`<h2>${t('remind')}: ${esc(c.name)}</h2><p class="note" style="margin-top:0;font-size:22px;font-weight:800;color:var(--gt)">${msum(m)}</p><p class="note" style="background:var(--soft);padding:14px;border-radius:14px;color:var(--ink);white-space:pre-wrap">${esc(msgFor(c))}</p>${c.phone?'':`<p class="note"><span class="badge warn">${t('noPhone')}</span></p>`}${sendRow(c)}<p class="note">${t('tgNote')} ${t('smsNote')}</p>`)}
+function remindAll(){const list=B().customers.filter(c=>Object.keys(side(balMap(c.id),'get')).length).sort((a,z)=>mainV(side(balMap(z.id),'get'))-mainV(side(balMap(a.id),'get')));
+ sheet(`<h2>${t('remindAll')}</h2>${list.length?list.map(c=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:10px;margin:0 20px 8px"><b>${esc(c.name)}</b><b class="pos num">${msum(side(balMap(c.id),'get'))}</b></div>${sendRow(c)}</div>`).join('')+`<div class="acts"><button type="button" class="btn" data-copyall>${t('copyText')} (${list.length})</button></div>`:`<p class="empty">${t('noDebtors')}</p>`}`,
+ null,f=>f.querySelector('[data-copyall]')?.addEventListener('click',()=>copy(list.map(c=>c.name+(c.phone?' ('+c.phone+')':'')+':\n'+msgFor(c)).join('\n\n'))))}
+function dueReminders(){const ev=+S.rem.every||3;return B().customers.filter(c=>{if(!c.phone||!Object.keys(side(balMap(c.id),'get')).length)return false;const d=dDate(c,'get');if(!d||d>today())return false;const last=S.remLog[c.id];return !last||last<d||dayDiff(last,today())>=ev})}
+function sendPlan(){if(!AND)return;try{const keep=S.cur;const items=S.biz.flatMap(b=>{S.cur=b.id;return b.customers.filter(c=>c.phone&&Object.keys(side(balMap(c.id),'get')).length&&dDate(c,'get')).map(c=>({id:c.id,name:c.name,phone:digits(c.phone),due:dDate(c,'get'),msg:msgFor(c),amount:Object.entries(side(balMap(c.id),'get')).map(([k,v])=>fmtRaw(k,v)).join(', ')}))});S.cur=keep;
+ AND.setReminderPlan(JSON.stringify({...S.rem,items,title:t('remind'),log:S.remLog}))}catch(e){}}
+
+/* ---------- iPhone Calendar reminders (.ics) ---------- */
+function icsExport(){
+ const pad2=n=>String(n).padStart(2,'0'),[hh,mm]=(S.rem.time||'10:00').split(':');const ev=Math.max(1,+S.rem.every||3);
+ const e=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+ const enc=new TextEncoder(),fold=l=>{const out=[];let cur='',n=0;for(const ch of l){const w=enc.encode(ch).length;if(n+w>72){out.push(cur);cur=' ';n=1}cur+=ch;n+=w}out.push(cur);return out.join('\r\n')};
+ const out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Esep//Debt reminders//EN','CALSCALE:GREGORIAN'];let n=0;
+ const keep=S.cur;for(const b of S.biz){S.cur=b.id;for(const c of b.customers){const m=side(balMap(c.id),'get');if(!Object.keys(m).length)continue;let d=dDate(c,'get');if(!d)continue;if(d<today())d=today();if(d===today()&&new Date().toTimeString().slice(0,5)>=(S.rem.time||'10:00'))d=addDays(today(),1);
+  const msg=msgFor(c),link=c.phone?waLink(c,msg):'',amt=Object.entries(m).map(([k,v])=>fmtRaw(k,v)).join(', ');const ds2=d.replace(/-/g,'')+'T'+pad2(hh)+pad2(mm)+'00';
+  out.push('BEGIN:VEVENT','UID:esep-'+c.id+'-'+d+'@esep','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+ds2,'DURATION:PT15M','RRULE:FREQ=DAILY;INTERVAL='+ev+';COUNT=12',
+   fold('SUMMARY:'+e(t('remind')+': '+c.name+' — '+amt)),fold('DESCRIPTION:'+e(msg+(link?'\n\nWhatsApp: '+link:'')+(c.phone?'\nTelegram: '+tgPhoneLink(c,msg):''))),...(link?[fold('URL:'+link)]:[]),
+   'BEGIN:VALARM','ACTION:DISPLAY',fold('DESCRIPTION:'+e(t('remind')+': '+c.name)),'TRIGGER:PT0M','END:VALARM','END:VEVENT');n++}}S.cur=keep;
+ out.push('END:VCALENDAR');if(!n){toast(t('noDebtors'));return}
+ download('esep-reminders.ics',out.join('\r\n'),'text/calendar')}
+
+/* ---------- contacts ---------- */
+window.__contact=(rid,json)=>{const p=pend[rid];delete pend[rid];if(p)p(json?JSON.parse(json):null)};
+const hasPicker=()=>'contacts' in navigator&&'select' in (navigator.contacts||{});
+const canContacts=()=>!!AND||hasPicker()||IOS||HOSTED;
+async function pickContact(){
+ if(AND)return new Promise(res=>{const r='c'+(++reqN);pend[r]=res;AND.pickContact(r)});
+ if(hasPicker()){try{const [c]=await navigator.contacts.select(['name','tel'],{multiple:false});return c?{name:(c.name||[])[0]||'',phone:(c.tel||[])[0]||''}:null}catch(e){}}
+ return new Promise(res=>{let done=false;const Lc=document.createElement('div');Lc.className='ov';Lc.style.zIndex=27;
+  Lc.innerHTML=`<div class="sheet"><h2>${t('fromContacts')}</h2><p class="ptxt">${t('contactsHow')}</p><div class="acts"><button type="button" class="btn ghost" data-x>${t('cancel')}</button><button type="button" class="btn" data-v>${ic('contact',20)} ${t('importVcf')}</button></div></div>`;
+  document.body.append(Lc);const fin=v=>{if(done)return;done=true;Lc.remove();res(v)};
+  Lc.addEventListener('click',e=>{if(e.target===Lc||e.target.closest('[data-x]'))fin(null)});
+  Lc.querySelector('[data-v]').onclick=async()=>{const f=await pickFile('.vcf,text/vcard,text/x-vcard','');if(!f)return;fin(parseVcf(await f.text()))}})
+}
+function parseVcf(txt){const lines=txt.replace(/\r?\n[ \t]/g,'').split(/\r?\n/);let name='',phone='';
+ for(const l of lines){const k=l.split(':')[0].toUpperCase(),v=l.slice(l.indexOf(':')+1).trim();if(k.startsWith('FN')&&!name)name=v.replace(/\\,/g,',');else if(k.startsWith('N')&&k[1]!=='O'&&!name&&k.split(';')[0]==='N'){const p=v.split(';');name=[p[1],p[0]].filter(Boolean).join(' ')}else if(k.includes('TEL')&&!phone)phone=v}
+ return name||phone?{name,phone}:null}
+
+/* ---------- files out ---------- */
+async function download(filename,data,mime){
+ if(AND){AND.saveText(filename,data,mime);return}
+ if(HOSTED){
+  if(mime==='text/calendar'){const a=document.createElement('a');a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(data);document.body.append(a);a.click();a.remove();return}
+  const file=new File([data],filename,{type:mime});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:filename});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return}
+ try{const dl=window.claude&&await window.claude.use('downloads');if(dl){await dl.save({filename,data:new Blob([data],{type:mime})});return}}catch(e){if(e&&e.name==='AbortError')return}
+ sheet(`<h2>${esc(filename)}</h2><div class="f"><textarea class="inp" rows="10" readonly>${esc(data.length>200000?data.slice(0,200000)+'…':data)}</textarea></div><div class="acts"><button type="button" class="btn" data-cp>${t('copyText')}</button><button type="button" class="btn ghost" data-close>OK</button></div>`,null,f=>f.querySelector('[data-cp]').addEventListener('click',()=>copy(data)));
+}
+const csv=rows=>'﻿'+rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
+const safeName=s=>String(s).replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'export';
+
+/* ---------- screen stack ---------- */
+const ST=[];const SCR={};
+const view=()=>$('#view');
+function curS(){return ST[ST.length-1]}
+function show(anim,keepY){
+ const s=curS();const r=SCR[s.name](s.p,s);if(!r){ST.pop();return show()}
+ document.querySelectorAll('.kp').forEach(k=>k.remove());
+ const sub=ST.length>1;document.body.classList.toggle('sub',sub);
+ view().innerHTML=`<div class="scr ${anim||''}">${r.bar||''}${r.html}${r.foot?`<div class="foot">${r.foot}</div>`:''}</div>`;
+ drawTabs();
+ if(!keepY)scrollTo(0,anim==='out'?(s.y||0):0);
+ r.after&&r.after(view().firstElementChild);hydrate(view());
+}
+function push(name,p={}){const c=curS();if(c)c.y=scrollY;ST.push({name,p});show('in')}
+function pop(){if(ST.length<2)return;const s=ST.pop();s.leave&&s.leave();show('out')}
+function setRoot(tab){ST.forEach(s=>s.leave&&s.leave());ST.length=0;UI.tab=tab;UI.sel.clear();ST.push({name:tab,p:{}});show()}
+function render(){const y=scrollY;show(null,true);scrollTo(0,y)}
+function done(){const s=curS();s.saved=true;pop()}
+const TABS=['customers','debts','cashbook','stock','reports','profile'];
+function drawTabs(){$('#tabsIn').innerHTML=TABS.map(k=>`<button data-tab="${k}" aria-label="${t(k==='profile'?'profile':k)}"${UI.tab===k?' aria-current="page"':''}>${tabIcon(k,UI.tab===k)}</button>`).join('')}
+const bar=(title,closeX,end='')=>`<header class="bar"><button class="bk" data-act="back" aria-label="${t('back')}">${closeX?ic('close',26):ic('back',24)+'<span>'+t('back')+'</span>'}</button><b>${title||''}</b><span class="end">${end}</span></header>`;
+const rootHead=(title,top='')=>`<div class="rh">${top}<h1>${title}</h1></div>`;
+const bizChip=()=>`<button class="bizchip" data-act="bizSwitch">${ic('store',18)}<span>${esc(B().name)}</span>${ic('down',16)}</button>`;
+const sampleNote=()=>S.sample?`<p class="note">${t('sample')} <button class="link" data-act="fresh">${t('startFresh')}</button></p>`:(HOSTED&&(!S.lastBackup||dayDiff(S.lastBackup,today())>=7)?`<p class="note">${t('backupDue')} <button class="link" data-act="backupNow">${t('backupNow')}</button></p>`:'');
+
+/* ---------- customers ---------- */
+SCR.customers=()=>{const gt=totals('get'),gv=totals('give');return{
+ html:rootHead(t('customers'),bizChip())+`<div class="sum"><div class="a"><span>${t('youWillGet')}</span><b class="num pos${Object.keys(gt).length>1?' many':''}">${msum(gt)}</b></div><div class="b"><span>${t('youWillGive')}</span><b class="num neg${Object.keys(gv).length>1?' many':''}">${msum(gv)}</b></div></div>${sampleNote()}
+ <div class="srch">${ic('search',20)}<input id="q" type="search" placeholder="${t('searchAll')}" value="${esc(UI.q)}"><button class="ib" data-act="sortC" aria-label="${t('sortBy')}">${ic('sort',22)}</button></div>
+ <div class="chips">${[['all','fAll'],['get','fGet'],['give','fGive'],['settled','fSettled']].map(o=>`<button class="chip${UI.filter===o[0]?' on':''}" data-act="filter" data-v="${o[0]}">${t(o[1])}</button>`).join('')}</div><div id="clist"></div>`,
+ foot:'',after:el=>{el.insertAdjacentHTML('beforeend',`<button class="fab" data-act="addCustomer">${ic('addp',22,2)} ${t('addCustomer')}</button>`);el.querySelector('#q').addEventListener('input',e=>{UI.q=e.target.value;cList()});cList()}}};
+function cList(){
+ const b=B(),q=UI.q.trim().toLowerCase(),qd=q.replace(/\D/g,'');
+ const last=id=>b.entries.filter(x=>x.cid===id).map(x=>x.date+x.ts).sort().pop()||'0';
+ let l=b.customers.map(c=>{const m=balMap(c.id),es=b.entries.filter(x=>x.cid===c.id);let hit='';
+  if(q&&!c.name.toLowerCase().includes(q)&&!(qd&&digits(c.phone).includes(qd))){const e=es.find(e=>(e.note||'').toLowerCase().includes(q)||(e.item||'').toLowerCase().includes(q)||(qd&&String(e.amt).includes(qd))||(c.address||'').toLowerCase().includes(q));if(!e&&!(c.address||'').toLowerCase().includes(q))return null;hit=e?(e.note||e.item||fmtRaw(keyOf(e),e.amt)):c.address}
+  return{c,m,v:mainV(m),n:es.length,hit}}).filter(Boolean);
+ l=l.filter(({m})=>{const vs=Object.values(m);return UI.filter==='all'||(UI.filter==='get'&&vs.some(v=>v>0))||(UI.filter==='give'&&vs.some(v=>v<0))||(UI.filter==='settled'&&!vs.length)});
+ l.sort({new:(a,z)=>last(z.c.id).localeCompare(last(a.c.id)),az:(a,z)=>a.c.name.localeCompare(z.c.name),high:(a,z)=>z.v-a.v,low:(a,z)=>a.v-z.v}[UI.sort]);
+ const el=$('#clist');if(!el)return;
+ el.innerHTML=!b.customers.length?`<div class="empty">${emptyPic}${t('noCustomers')}</div>`:!l.length?`<div class="empty">${t('noResults')}</div>`:
+ `<div class="list">${l.map(({c,m,n,hit})=>{const vs=Object.values(m),lb=!vs.length?t('settledUp'):vs.every(v=>v>0)?t('owesYou'):vs.every(v=>v<0)?t('youOwe'):t('balance');return `<button class="row" data-act="openCustomer" data-id="${c.id}">${avatar(c)}<span class="mid"><b>${esc(c.name)}</b><small>${hit?'… '+esc(hit):esc(c.phone||'')+(c.phone?' · ':'')+n+' '+t('records')}</small></span><span class="amt num">${lines(m)}<small>${lb}</small></span></button>`}).join('')}</div>`;
+ hydrate(el);
+}
+function sortSheet(cur,opts,onPick){sheet(`<h2>${t('sortBy')}</h2>${opts.map(o=>`<button type="button" class="opt${cur===o[0]?' on':''}" data-o="${o[0]}"><span class="rd"></span>${o[1]}</button>`).join('')}`,null,f=>f.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){onPick(b.dataset.o);close()}}))}
+
+SCR.customer=(p,s)=>{
+ const b=B(),c=b.customers.find(x=>x.id===p.id);if(!c)return null;
+ const H=UI.hf&&UI.hf.cid===c.id?UI.hf:(UI.hf={cid:c.id,q:'',period:'all',from:'',to:'',kind:'all',unit:'all',sort:'new'});
+ const m=balMap(c.id),all=b.entries.filter(e=>e.cid===c.id).sort((a,z)=>(a.date+a.ts).localeCompare(z.date+z.ts));
+ const run={};all.forEach(e=>{const k=keyOf(e);run[k]=(run[k]||0)+(e.kind==='gave'?e.amt:-e.amt);e._r=run[k]});
+ const q=H.q.trim().toLowerCase();
+ let rows=all.filter(e=>(H.kind==='all'||e.kind===H.kind)&&(H.unit==='all'||keyOf(e)===H.unit)&&(H.period==='custom'?((!H.from||e.date>=H.from)&&(!H.to||e.date<=H.to)):inP(e.date,H.period))&&(!q||[(e.note||''),(e.item||''),String(e.amt),fmtRaw(keyOf(e),e.amt),e.date,fdate(e.date),e.due||''].join(' ').toLowerCase().includes(q)));
+ rows.sort({new:(a,z)=>(z.date+z.ts).localeCompare(a.date+a.ts),old:(a,z)=>(a.date+a.ts).localeCompare(z.date+z.ts),high:(a,z)=>z.amt-a.amt,low:(a,z)=>a.amt-z.amt}[H.sort]);
+ const fOn=H.kind!=='all'||H.unit!=='all'||H.period!=='all'||H.sort!=='new';
+ const tg={},tt={};rows.forEach(e=>{const k=keyOf(e);(e.kind==='gave'?tg:tt)[k]=((e.kind==='gave'?tg:tt)[k]||0)+e.amt});
+ const vs=Object.values(m);
+ return{bar:bar('',false,`<button class="ib" data-act="editCustomer" data-id="${c.id}" aria-label="${t('edit')}">${ic('edit',22)}</button>`),
+ html:`<div class="pf">${avatar(c)}<b>${esc(c.name)}</b><small>${esc(c.phone||'')}${c.address?' · '+esc(c.address):''}</small></div>
+ <div class="balc"><span>${!vs.length?t('settledUp'):vs.every(v=>v>0)?t('owesYou'):vs.every(v=>v<0)?t('youOwe'):t('balance')}</span><b class="num">${lines(m)}</b></div>
+ <div class="acts4"><button data-act="remind" data-id="${c.id}"><i>${ic('bell',22)}</i>${t('remind')}</button><button data-act="dateOne" data-id="${c.id}" data-s="${vs.some(v=>v<0)&&!vs.some(v=>v>0)?'give':'get'}"><i>${ic('cal',22)}</i>${t('setDate')}</button><button data-act="custCsv" data-id="${c.id}"><i>${ic('dl',22)}</i>${t('downloadHistory')}</button><button data-act="custShare" data-id="${c.id}"><i>${ic('share',22)}</i>${t('share').replace('…','')}</button></div>
+ <div class="srch">${ic('search',20)}<input id="hq" type="search" placeholder="${t('searchHistory')}" value="${esc(H.q)}"><button class="ib${fOn?' on':''}" data-act="histFilter" aria-label="${t('filters')}">${ic('filter',22)}</button></div>
+ <div id="hlist">${histList(rows,tg,tt,all.length)}</div>`,
+ foot:`<button class="btn red" data-act="addEntry" data-v="gave" data-id="${c.id}">${t('iGave')}</button><button class="btn" data-act="addEntry" data-v="got" data-id="${c.id}">${t('iGot')}</button>`,
+ after:el=>{el.querySelector('#hq').addEventListener('input',e=>{H.q=e.target.value;clearTimeout(s._t);s._t=setTimeout(()=>{const y=scrollY;render();const i=$('#hq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}scrollTo(0,y)},250)})}};
+};
+function histList(rows,tg,tt,n){
+ if(!n)return `<div class="empty">${emptyPic}${t('noEntries')}</div>`;
+ if(!rows.length)return `<div class="empty">${t('noResults')}</div>`;
+ return `<div class="day" style="flex-wrap:wrap"><span>${t('found')}: ${rows.length}</span><span style="text-align:right">${Object.keys(tg).length?`<span class="neg num">↑ ${Object.entries(tg).map(([k,v])=>fmt(k,v)).join(', ')}</span>`:''}${Object.keys(tg).length&&Object.keys(tt).length?'<br>':''}${Object.keys(tt).length?`<span class="pos num">↓ ${Object.entries(tt).map(([k,v])=>fmt(k,v)).join(', ')}</span>`:''}</span></div><div class="list">${rows.map(e=>{const k=keyOf(e),r=e._r;const od=e.due&&e.due<today()&&((e.kind==='gave'&&r>0)||(e.kind==='got'&&r<0));
+  return `<button class="row" data-act="editEntry" data-id="${e.id}"><span class="av sm ${e.kind==='gave'?'out':''}">${e.kind==='gave'?'↑':'↓'}</span><span class="mid"><b>${e.note?esc(e.note):(e.kind==='gave'?t('iGave'):t('iGot'))}${clipBadge(e)}</b><small>${fdate(e.date)} · ${t('balance')} <span class="num">${fmt(k,r)}</span>${e.due?` · <span class="badge${od?' warn':''}">${od?t('overdue'):t('dueOn')} ${fdate(e.due)}</span>`:''}</small></span><span class="amt num ${e.kind==='gave'?'neg':'pos'}">${fmt(k,e.amt)}<small>${e.kind==='gave'?t('iGave'):t('iGot')}</small></span></button>`}).join('')}</div>`;
+}
+function histFilter(){
+ const H=UI.hf,b=B(),units=[...new Set(b.entries.filter(e=>e.cid===H.cid).map(keyOf))];
+ sheet(`<h2>${t('filters')}</h2><div class="sec" style="margin-top:0">${t('period')}</div><div class="chips" style="flex-wrap:wrap">${['all','today','week','month','year','custom'].map(p=>`<button type="button" class="chip${H.period===p?' on':''}" data-p="${p}">${t(p==='all'?'allTime':p==='custom'?'customPeriod':p)}</button>`).join('')}</div>
+ <div class="f2" id="cust" ${H.period==='custom'?'':'hidden'} style="margin-top:8px">${fInp('from',t('fromDate'),H.from,'date')}${fInp('to',t('toDate'),H.to,'date')}</div>
+ <div class="sec">${t('type')}</div>${seg('kind',[['all',t('fAll')],['gave',t('iGave')],['got',t('iGot')]],H.kind)}
+ <div class="sec" style="margin-top:4px">${t('unitOf')}</div><div class="f"><select class="sel" name="unit"><option value="all">${t('allUnits')}</option>${units.map(u=>`<option value="${esc(u)}"${H.unit===u?' selected':''}>${esc(u.includes('|')?unitShort(u.split('|')[0])+' '+u.split('|')[1]:u+' · '+curSym(u))}</option>`).join('')}</select></div>
+ <div class="sec">${t('sortBy')}</div>${seg('sort',[['new',t('sortNewest')],['old',t('sortOld')],['high',t('sortHigh')],['low',t('sortLow')]],H.sort)}
+ <div class="acts"><button type="button" class="btn ghost" data-reset>${t('resetF')}</button><button class="btn">${t('apply')}</button></div>`,
+ fd=>{Object.assign(H,{kind:fd.get('kind'),unit:fd.get('unit'),sort:fd.get('sort'),from:fd.get('from')||'',to:fd.get('to')||''});render()},
+ f=>{let per=H.period;f.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{per=b.dataset.p;H.period=per;f.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b));f.querySelector('#cust').hidden=per!=='custom'}));
+  f.querySelector('[data-reset]').addEventListener('click',()=>{Object.assign(H,{q:'',period:'all',from:'',to:'',kind:'all',unit:'all',sort:'new'});close();render()})});
+}
+function custRows(c){const run={};return B().entries.filter(e=>e.cid===c.id).sort((x,y)=>(x.date+x.ts).localeCompare(y.date+y.ts)).map(e=>{const k=keyOf(e);run[k]=(run[k]||0)+(e.kind==='gave'?e.amt:-e.amt);return{e,k,r:run[k]}})}
+function custCsv(c){const rows=[[t('customer'),c.name,c.phone||''],[],[t('date'),t('type'),t('amount'),t('unitOf'),t('balance'),t('dueOn'),t('note').replace(/ \(.*\)/,''),t('media')]].concat(custRows(c).map(({e,k,r})=>[e.date,e.kind==='gave'?t('iGave'):t('iGot'),e.amt,k.includes('|')?unitShort(k.split('|')[0])+' '+k.split('|')[1]:k,r,e.due,e.note,(e.media||[]).length||'']));
+ rows.push([]);Object.entries(balMap(c.id)).forEach(([k,v])=>rows.push([t('balance'),'',v,k.includes('|')?unitShort(k.split('|')[0])+' '+k.split('|')[1]:k]));
+ download(safeName(`${c.name} ${today()}`)+'.csv',csv(rows),'text/csv')}
+function custText(c){return `${c.name}${c.phone?' ('+c.phone+')':''}\n${B().name} · ${fdate(today())}\n\n`+custRows(c).map(({e,k,r})=>`${e.date}  ${e.kind==='gave'?'↑ '+t('iGave'):'↓ '+t('iGot')}  ${fmtRaw(k,e.amt)}${e.note?'  · '+e.note:''}  → ${fmtRaw(k,r)}`).join('\n')+`\n\n${t('balance')}: `+(Object.entries(balMap(c.id)).map(([k,v])=>fmtRaw(k,v)).join(', ')||'0')}
+
+SCR.custForm=(p,s)=>{
+ const c=p.id?B().customers.find(x=>x.id===p.id):null;s.av=s.av||{photo:c?.photo||null,added:[],old:c?.photo||null};const A=s.av;
+ s.leave=()=>{if(!s.saved)A.added.forEach(m=>MS.del(m))};
+ return{bar:bar(c?t('editCustomer'):t('addCustomer'),true),
+ html:`<form id="F" novalidate><div class="avpick"><button type="button" class="big" data-act="avPick" aria-label="${t('profilePhoto')}">${A.photo?`<img data-mid="${mAttr(A.photo)}" alt="">`:ic('person',46,1.5)}<span class="plus">${ic('plus',16,2.6)}</span></button><small class="mut">${t('profilePhoto')}</small></div>
+ ${fInp('name',t('name'),p.name??c?.name??'','text','required autocomplete="off"')}
+ <label class="f"><span>${t('phone')}</span><span class="phone"><input class="inp" name="phone" type="tel" inputmode="tel" value="${esc(p.phone??c?.phone??'+996 ')}">${canContacts()?`<button type="button" class="ib" data-act="contactPick" aria-label="${t('fromContacts')}">${ic('contact',24)}</button>`:''}</span></label>
+ ${fInp('address',t('address'),p.address??c?.address??'')}
+ ${c?`<p class="note"><button type="button" class="link" data-act="delCustomer" data-id="${c.id}" style="color:var(--r)">${t('delete')}</button></p>`:''}</form>`,
+ foot:`<button class="btn" form="F">${t('save')}</button>`,
+ after:el=>{el.querySelector('#F').addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,fd=new FormData(f);const name=fd.get('name').trim();if(!name)return err(f,'name',t('required'));let phone=fd.get('phone').trim();if(phone.replace(/\D/g,'').length<4)phone='';
+  if(A.old&&A.old!==A.photo)MS.del(A.old);A.added=A.added.filter(m=>m!==A.photo);A.added.forEach(m=>MS.del(m));A.added=[];
+  if(c){Object.assign(c,{name,phone,address:fd.get('address').trim(),photo:A.photo});done()}
+  else{const x={id:uid(),name,phone,address:fd.get('address').trim(),photo:A.photo,created:today()};B().customers.push(x);save();s.saved=true;ST.pop();if(p.next==='entry')push('entry',{cid:x.id,kind:p.kind});else push('customer',{id:x.id});return}
+  save()})}};
+};
+
+/* ---------- entry form (I gave / I got) ---------- */
+SCR.entry=(p,s)=>{
+ const b=B(),e=p.eid?b.entries.find(x=>x.id===p.eid):null;const cid=e?e.cid:p.cid;const c=b.customers.find(x=>x.id===cid);if(!c)return null;
+ const st=s.st||(s.st={kind:e?e.kind:p.kind,unit:e?e.unit:(p.unit?p.unit.split('|')[0]:(b.lastUnit||b.currency)),item:e?e.item:(p.unit&&p.unit.includes('|')?p.unit.split('|')[1]:(b.lastItem||'')),ctx:mediaCtx(e?.media)});
+ s.leave=()=>dropMedia(st.ctx);
+ const kind=st.kind;
+ return{bar:bar(esc(c.name),true),
+ html:`<form id="F" novalidate>${seg('kind',[['gave',t('iGave')],['got',t('iGot')]],kind,'kind')}
+ ${amountBox(e?e.amt:p.amt,`<button type="button" class="unitbtn" data-act="unitPick"><span>${esc(unitLabel(st.unit))}</span>${ic('down',16,2.2)}</button>`)}
+ <label class="f" ${isMeas(st.unit)?'':'hidden'} data-item><span>${t('itemName')}</span><input class="inp" name="item" value="${esc(st.item)}" placeholder="${t('itemHint')}"></label>
+ <div class="f2">${fInp('date',t('date'),e?e.date:today(),'date','required')}${fInp('due',t('due').replace(/ \(.*\)/,''),e?e.due:'','date')}</div>
+ ${fInp('note',t('note'),e?.note||'')}${mediaField()}
+ ${e?`<p class="note"><button type="button" class="link" data-act="delEntry" data-id="${e.id}" style="color:var(--r)">${t('delete')}</button></p>`:''}</form>`,
+ foot:`<button class="btn ${kind==='gave'?'red':''}" form="F">${t('save')}</button>`,
+ after:el=>{const f=el.querySelector('#F');wireKeypad(f,!e&&!p.amt);wireMedia(f,st.ctx);
+  f.querySelectorAll('[name=kind]').forEach(r=>r.addEventListener('change',()=>{st.kind=r.value;document.querySelector('.foot .btn').classList.toggle('red',r.value==='gave')}));
+  f.querySelector('[name=item]').addEventListener('input',ev=>st.item=ev.target.value);
+  f._unit=u=>{st.unit=u;f.querySelector('.unitbtn span').textContent=unitLabel(u);f.querySelector('[data-item]').hidden=!isMeas(u)};
+  f.addEventListener('submit',ev=>{ev.preventDefault();f._kpShut&&f._kpShut();const fd=new FormData(f);const amt=parseAmt(fd.get('amt'));if(!(amt>0))return err(f,'amt',t('badAmount'));
+   const unit=st.unit,item=isMeas(unit)?fd.get('item').trim():'';
+   const o={kind:fd.get('kind'),amt,unit,item,date:fd.get('date')||today(),due:fd.get('due')||'',note:fd.get('note').trim(),media:commitMedia(st.ctx)};
+   b.lastUnit=unit;if(item)b.lastItem=item;
+   if(e)Object.assign(e,o);else b.entries.push({id:uid(),cid,ts:Date.now(),...o});
+   const mm=balMap(cid);if(!Object.values(mm).some(v=>v>0))delete c.collect;if(!Object.values(mm).some(v=>v<0))delete c.payDate;
+   save();done()})}};
+};
+
+/* ---------- debts ---------- */
+const bucket=d=>!d?'none':d<today()?'late':d===today()?'today':'soon';
+function dItems(s){const b=B();return b.customers.map(c=>{const m=side(balMap(c.id),s);return{c,m,d:dDate(c,s),v:mainV(m),first:b.entries.filter(e=>e.cid===c.id).map(e=>e.date).sort()[0]||''}}).filter(x=>Object.keys(x.m).length)}
+SCR.debts=()=>{
+ const s=UI.dside,all=dItems(s),cnt={late:0,today:0,soon:0,none:0};all.forEach(x=>cnt[bucket(x.d)]++);
+ const tot=arr=>{const r={};arr.forEach(x=>{for(const k in x.m)r[k]=(r[k]||0)+x.m[k]});return r};
+ const late=tot(all.filter(x=>bucket(x.d)==='late')),T=tot(all);
+ let l=all.filter(x=>bucket(x.d)===UI.dtab);l.sort(UI.dsort==='amount'?(a,z)=>z.v-a.v:UI.dsort==='low'?(a,z)=>a.v-z.v:(a,z)=>a.first.localeCompare(z.first));
+ for(const id of [...UI.sel])if(!l.find(x=>x.c.id===id))UI.sel.delete(id);
+ const due=s==='get'?dueReminders():[];
+ return{html:rootHead(t('debts'),`<div style="display:flex;justify-content:space-between;align-items:center">${bizChip()}${s==='get'?`<button class="ib" data-act="remindAll" aria-label="${t('remindAll')}" style="background:var(--gs);color:var(--gt)">${ic('bell',22)}</button>`:''}</div>`)+`<div style="padding:14px 0 0">${seg('dside',[['get',t('owedToMe')],['give',t('iOwe')]],s)}</div>
+ <div class="sum"><div class="${s==='get'?'a':'b'}"><span>${s==='get'?t('toCollect'):t('toPay')}</span><b class="num ${s==='get'?'pos':'neg'}${Object.keys(T).length>1?' many':''}">${msum(T)}</b></div><div class="b"><span>${t('overdue')}</span><b class="num neg${Object.keys(late).length>1?' many':''}">${msum(late)}</b></div></div>`+
+ (due.length?`<div class="alert"><h3>${t('remindToday')} (${due.length})</h3></div>${due.slice(0,5).map(c=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;margin:0 20px 8px"><b>${esc(c.name)}</b><b class="pos num">${msum(side(balMap(c.id),'get'))}</b></div>${sendRow(c)}</div>`).join('')}`:'')+
+ `<div class="chips" style="margin-top:6px">${[['late','overdue'],['today','today'],['soon','upcoming'],['none','noDate']].map(o=>`<button class="chip${UI.dtab===o[0]?' on':''}" data-act="dtab" data-v="${o[0]}">${t(o[1])} <i>${cnt[o[0]]}</i></button>`).join('')}</div>
+ <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 20px"><button class="link" data-act="sortD">${ic('sort',18)} ${t(UI.dsort==='amount'?'sortHigh':UI.dsort==='low'?'sortLow':'sortOld')}</button>${l.length?`<button class="link" data-act="selAll">${t('selectAll')}</button>`:''}</div>`+
+ (l.length?`<div class="list">${l.map(x=>{const d=x.d,bk=bucket(d);const dt=bk==='late'?`<span class="badge warn">${t('expectedOn')} ${fdate(d)}</span>`:bk==='today'?`<span class="badge ok">${t(s==='get'?'collectToday':'payToday')}</span>`:bk==='soon'?`${t(s==='get'?'collectOn':'payOn')} ${fdate(d)}`:t('noDate');
+  return `<div class="drow"><div class="top"><input type="checkbox" class="ck" data-sel="${x.c.id}"${UI.sel.has(x.c.id)?' checked':''} aria-label="${esc(x.c.name)}"><button class="row" style="border:0;padding:0;min-height:56px" data-act="openCustomer" data-id="${x.c.id}">${avatar(x.c,'sm')}<span class="mid"><b>${esc(x.c.name)}</b><small>${dt}${S.remLog[x.c.id]&&s==='get'?` · ${t('remindedOn')} ${fdate(S.remLog[x.c.id])}`:''}</small></span><span class="amt num ${s==='get'?'pos':'neg'}">${msum(x.m)}</span></button></div>
+  <div class="dacts">${s==='get'?`<button class="mini g" data-act="remindOne" data-id="${x.c.id}">${t('remind')}</button>`:''}<button class="mini" data-act="payDebt" data-id="${x.c.id}">${s==='get'?t('gotPay'):t('iPaid')}</button><button class="mini" data-act="dateOne" data-id="${x.c.id}" data-s="${s}">${t('setDate')}</button></div></div>`}).join('')}</div>`
+ :`<div class="empty">${emptyPic}${all.length?t('nothingHere'):s==='get'?t('noDebtors'):t('noOwe')}</div>`)+`<p class="note">${t('debtsHint')}</p>`,
+ after:el=>{el.querySelectorAll('[name=dside]').forEach(r=>r.addEventListener('change',()=>{UI.dside=r.value;UI.sel.clear();render()}));
+  el.querySelectorAll('[data-sel]').forEach(cb=>cb.addEventListener('change',()=>{cb.checked?UI.sel.add(cb.dataset.sel):UI.sel.delete(cb.dataset.sel);debtFab()}));debtFab()}};
+};
+function debtFab(){$('.fab')?.remove();const el=$('.scr');if(!el)return;
+ el.insertAdjacentHTML('beforeend',UI.sel.size?`<button class="fab" data-act="dateSel">${ic('cal',22)} ${t('setDate')} (${UI.sel.size})</button>`:`<button class="fab" data-act="newDebt">${ic('plus',22,2.2)} ${t('newDebt')}</button>`)}
+function newDebtSheet(){const kind=UI.dside==='get'?'gave':'got';const build=q=>{q=(q||'').toLowerCase();const qd=q.replace(/\D/g,'');return B().customers.filter(c=>!q||c.name.toLowerCase().includes(q)||(qd&&digits(c.phone).includes(qd))).sort((a,z)=>a.name.localeCompare(z.name)).map(c=>`<button type="button" class="opt" data-c="${c.id}">${avatar(c,'sm')}<span>${esc(c.name)}<br><small style="margin:0">${esc(c.phone||'')}</small></span></button>`).join('')||`<p class="empty">${t('noResults')}</p>`};
+ sheet(`<h2>${t('newDebt')}: ${t('whoFor')}</h2><div class="kv" style="margin-top:0">${canContacts()?`<button type="button" class="btn ghost" data-nd="contact">${ic('contact',20)} ${t('contactsW')}</button>`:''}<button type="button" class="btn ghost" data-nd="new">${ic('addp',20)} ${t('addCustomer')}</button></div><div class="srch" style="margin-top:4px">${ic('search',20)}<input type="search" id="cq" placeholder="${t('searchAll')}"></div><div id="cl">${build('')}</div>`,null,f=>{
+  const L2=f.querySelector('#cl');f.querySelector('#cq').addEventListener('input',e=>{L2.innerHTML=build(e.target.value);hydrate(L2)});hydrate(L2);
+  f.addEventListener('click',async e=>{const o=e.target.closest('[data-c]');if(o){close();push('entry',{cid:o.dataset.c,kind});return}
+   const nd=e.target.closest('[data-nd]');if(!nd)return;
+   if(nd.dataset.nd==='new'){close();push('custForm',{next:'entry',kind});return}
+   const ct=await pickContact();if(!ct)return;close();const dg=digits(ct.phone);let c=dg&&B().customers.find(x=>digits(x.phone)===dg);
+   if(!c){c={id:uid(),name:ct.name||ct.phone||t('customer'),phone:ct.phone||'',address:'',created:today()};B().customers.push(c);save()}
+   push('entry',{cid:c.id,kind})})})}
+function dateSheet(ids,s){
+ const cs=B().customers.filter(c=>ids.includes(c.id));const key=s==='get'?'collect':'payDate';
+ const apply=d=>{cs.forEach(c=>{if(d)c[key]=d;else delete c[key]});UI.sel.clear();save();render();close()};
+ sheet(`<h2>${t('setDate')}${cs.length===1?': '+esc(cs[0].name):' ('+cs.length+')'}</h2><div class="acts" style="margin-top:0"><button type="button" class="btn ghost" data-d="${today()}">${t('today')}</button><button type="button" class="btn ghost" data-d="${addDays(today(),7)}">${t('inWeek')}</button><button type="button" class="btn ghost" data-d="${addDays(today(),30)}">${t('inMonth')}</button></div>
+ <div style="height:14px"></div>${fInp('d',t('otherDate'),cs.length===1?cs[0][key]||'':'','date')}
+ <div class="acts"><button type="button" class="btn ghost" data-d="" style="color:var(--r)">${t('clearDate')}</button><button class="btn">${t('save')}</button></div>`,
+ fd=>{const d=fd.get('d');if(d)apply(d);return false},f=>f.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>apply(b.dataset.d))));
+}
+
+/* ---------- cashbook ---------- */
+const periodChips=key=>`<div class="chips">${['today','week','month','year','all'].map(p=>`<button class="chip${UI[key]===p?' on':''}" data-act="period" data-k="${key}" data-v="${p}">${t(p==='all'?'allTime':p)}</button>`).join('')}</div>`;
+SCR.cashbook=()=>{
+ const b=B(),p=UI.period,l=b.cash.filter(x=>inP(x.date,p));
+ const by=(arr,f)=>{const r={};arr.forEach(x=>{const k=x.unit||b.currency;r[k]=(r[k]||0)+f(x)});for(const k in r)if(!r[k])delete r[k];return r};
+ const inc=by(l.filter(x=>x.kind==='in'),x=>x.amt),exp=by(l.filter(x=>x.kind==='out'),x=>x.amt),drawer=by(b.cash.filter(x=>x.method==='cash'),x=>x.kind==='in'?x.amt:-x.amt),online=by(b.cash.filter(x=>x.method==='online'),x=>x.kind==='in'?x.amt:-x.amt),net=by(l,x=>x.kind==='in'?x.amt:-x.amt);
+ const days={};l.forEach(x=>(days[x.date]=days[x.date]||[]).push(x));const keys=Object.keys(days).sort().reverse();
+ return{html:rootHead(t('cashbook'),bizChip())+periodChips('period')+`<div class="balc" style="background:var(--gs)"><span>${t('periodBalance')}</span><b class="num">${msum(net)}</b></div>
+ <div class="kv"><div><span>${t('income')}</span><b class="num pos">${msum(inc)}</b></div><div><span>${t('expense')}</span><b class="num neg">${msum(exp)}</b></div><div><span>${t('onHand')}</span><b class="num">${msum(drawer)}</b></div><div><span>${t('online')}</span><b class="num">${msum(online)}</b></div></div>${sampleNote()}`+
+ (keys.length?keys.map(k=>{const d=days[k].sort((a,z)=>z.ts-a.ts);return `<div class="day"><span>${fdate(k)}</span><span class="num">${msum(by(d,x=>x.kind==='in'?x.amt:-x.amt)).replace(/<br>/g,' · ')}</span></div><div class="list">`+d.map(x=>`<button class="row" data-act="editCash" data-id="${x.id}"><span class="av sm ${x.kind==='out'?'out':''}">${x.kind==='in'?'+':'−'}</span><span class="mid"><b>${esc(x.note||(x.kind==='in'?t('income'):t('expense')))}${clipBadge(x)}</b><small>${x.method==='cash'?t('cash'):t('online')}${x.time?' · '+esc(x.time):''}</small></span><span class="amt num ${x.kind==='in'?'pos':'neg'}">${money(x.amt,x.unit)}</span></button>`).join('')+'</div>'}).join(''):`<div class="empty">${emptyPic}${t('noCash')}</div>`),
+ foot:`<button class="btn red" data-act="addCash" data-v="out">− ${t('expense')}</button><button class="btn" data-act="addCash" data-v="in">+ ${t('income')}</button>`};
+};
+SCR.cash=(p,s)=>{
+ const b=B(),x=p.id?b.cash.find(y=>y.id===p.id):null;const st=s.st||(s.st={kind:x?x.kind:p.kind,unit:x?.unit||b.currency,ctx:mediaCtx(x?.media)});s.leave=()=>dropMedia(st.ctx);
+ return{bar:bar(st.kind==='in'?t('newIncome'):t('newExpense'),true),
+ html:`<form id="F" novalidate>${seg('kind',[['out',t('expense')],['in',t('income')]],st.kind,'kind')}${seg('method',[['cash',t('cash')],['online',t('online')]],x?x.method:'cash')}
+ ${amountBox(x?.amt,`<button type="button" class="unitbtn" data-act="curPick"><span>${esc(unitLabel(st.unit))}</span>${ic('down',16,2.2)}</button>`)}
+ ${fInp('note',t('note'),x?.note||'')}<div class="f2">${fInp('date',t('date'),x?x.date:today(),'date')}${fInp('time',t('time'),x?.time||new Date().toTimeString().slice(0,5),'time')}</div>${mediaField()}
+ ${x?`<p class="note"><button type="button" class="link" data-act="delCash" data-id="${x.id}" style="color:var(--r)">${t('delete')}</button></p>`:''}</form>`,
+ foot:`<button class="btn ${st.kind==='out'?'red':''}" form="F">${t('save')}</button>`,
+ after:el=>{const f=el.querySelector('#F');wireKeypad(f,!x);wireMedia(f,st.ctx);
+  f.querySelectorAll('[name=kind]').forEach(r=>r.addEventListener('change',()=>{st.kind=r.value;document.querySelector('.foot .btn').classList.toggle('red',r.value==='out')}));
+  f._unit=u=>{st.unit=u;f.querySelector('.unitbtn span').textContent=unitLabel(u)};
+  f.addEventListener('submit',ev=>{ev.preventDefault();f._kpShut&&f._kpShut();const fd=new FormData(f);const amt=parseAmt(fd.get('amt'));if(!(amt>0))return err(f,'amt',t('badAmount'));
+   const o={kind:fd.get('kind'),amt,unit:st.unit,method:fd.get('method'),date:fd.get('date')||today(),time:fd.get('time')||'',note:fd.get('note').trim(),media:commitMedia(st.ctx)};
+   if(x)Object.assign(x,o);else b.cash.push({id:uid(),ts:Date.now(),...o});save();done()})}};
+};
+
+/* ---------- stock ---------- */
+const profitOf=m=>m.kind==='out'?m.qty*(m.price-(m.cost??0)):0;
+SCR.stock=()=>{
+ const b=B(),val=sum(b.products,p=>Math.max(0,stockOf(p.id))*p.cost),pw=sum(b.moves.filter(m=>inP(m.date,'week')),profitOf),lowN=b.products.filter(p=>stockOf(p.id)<=p.low).length;
+ return{html:rootHead(t('stock'),bizChip())+`<div class="kv"><div><span>${t('stockValue')}</span><b class="num">${money(val)}</b></div><div><span>${t('profitWeek')}</span><b class="num ${pw>=0?'pos':'neg'}">${money(pw)}</b></div></div>${sampleNote()}
+ <div class="srch">${ic('search',20)}<input id="pq" type="search" placeholder="${t('searchShort')}" value="${esc(UI.pq)}"></div>
+ ${seg('low',[['all',t('fAll')+' · '+b.products.length],['low',t('lowStock')+' · '+lowN]],UI.low?'low':'all')}<div id="plist"></div>`,
+ after:el=>{el.insertAdjacentHTML('beforeend',`<button class="fab" data-act="addProduct">${ic('plus',22,2.2)} ${t('addProduct')}</button>`);el.querySelector('#pq').addEventListener('input',e=>{UI.pq=e.target.value;pList()});el.querySelectorAll('[name=low]').forEach(r=>r.addEventListener('change',()=>{UI.low=r.value==='low';pList()}));pList()}};
+};
+function pList(){
+ const b=B(),q=UI.pq.trim().toLowerCase(),l=b.products.filter(p=>(!q||p.name.toLowerCase().includes(q))&&(!UI.low||stockOf(p.id)<=p.low)).sort((a,z)=>a.name.localeCompare(z.name));
+ const el=$('#plist');if(!el)return;
+ el.innerHTML=!b.products.length?`<div class="empty">${emptyPic}${t('noProducts')}</div>`:!l.length?`<div class="empty">${t('noResults')}</div>`:
+ `<div class="list">${l.map(p=>{const s=stockOf(p.id),lo=s<=p.low,im=(p.media||[]).find(m=>m.type==='image');return `<div class="drow"><button class="row" style="border:0;padding:0" data-act="openProduct" data-id="${p.id}"><span class="av" style="border-radius:14px;width:64px;height:64px">${im?`<img data-mid="${mAttr(im)}" alt="">`:initial(p.name)}</span><span class="mid"><b>${esc(p.name)}</b><small>${t('salePrice')}: <span class="num">${money(p.sale)}</span>${lo?` · <span class="badge warn">${t('lowStock')}</span>`:''}</small></span></button>
+ <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span class="mid"><small>${t('inStock')}, ${esc(unitShort(p.unit))}</small><b class="num${lo?' neg':''}">${nf(s)}</b></span><button class="btn line sm" data-act="addMove" data-v="in" data-id="${p.id}">+ ${t('came')}</button><button class="btn lred sm" data-act="addMove" data-v="out" data-id="${p.id}">− ${t('gone')}</button></div></div>`}).join('')}</div>`;
+ hydrate(el);
+}
+SCR.product=p=>{
+ const b=B(),pr=b.products.find(x=>x.id===p.id);if(!pr)return null;
+ const s=stockOf(pr.id),ms=b.moves.filter(m=>m.pid===pr.id).sort((a,z)=>(z.date+z.ts).localeCompare(a.date+a.ts)),u=esc(unitShort(pr.unit)),prof=sum(ms,profitOf),soldQ=sum(ms.filter(m=>m.kind==='out'),m=>m.qty),inQ=sum(ms.filter(m=>m.kind==='in'),m=>m.qty),im=(pr.media||[]).find(m=>m.type==='image');
+ const pw=sum(ms.filter(m=>inP(m.date,'week')),profitOf),sw=sum(ms.filter(m=>m.kind==='out'&&inP(m.date,'week')),m=>m.qty);
+ return{bar:bar('',false,`<button class="ib" data-act="editProduct" data-id="${pr.id}" aria-label="${t('edit')}">${ic('edit',22)}</button>`),
+ html:`<div style="display:flex;gap:16px;align-items:center;margin:4px 20px 6px"><span class="av" style="border-radius:16px;width:92px;height:92px">${im?`<img data-mid="${mAttr(im)}" alt="">`:initial(pr.name)}</span><div><div class="h2" style="margin:0">${esc(pr.name)}</div><small class="mut">${esc(unitLong(pr.unit))}</small></div></div>
+ <div class="grid3"><div><span>${t('salePrice')}</span><b class="num">${money(pr.sale)}</b></div><div><span>${t('costPrice')}</span><b class="num">${money(pr.cost)}</b></div><div><span>${t('inStock')}</span><b class="num${s<=pr.low?' neg':''}">${nf(s)} ${u}</b></div>
+ <div><span>${t('stockValue')}</span><b class="num">${money(Math.max(0,s)*pr.cost)}</b></div><div><span>${t('lowAlert')}</span><b class="num">${nf(pr.low)} ${u}</b></div><div><span>${t('totalProfit')}</span><b class="num ${prof>=0?'pos':'neg'}">${money(prof)}</b></div></div>
+ <div class="kv"><div><span>${t('profitWeek')}</span><b class="num pos">${money(pw)}</b></div><div><span>${t('soldUnits')} · ${t('week').toLowerCase()}</span><b class="num">${nf(sw)} ${u}</b></div><div><span>${t('came')}</span><b class="num pos">↓ ${nf(inQ)} ${u}</b></div><div><span>${t('gone')}</span><b class="num neg">↑ ${nf(soldQ)} ${u}</b></div></div>
+ <div class="sec">${t('history')}</div><div class="list">${ms.map(m=>`<button class="row" data-act="editMove" data-id="${m.id}"><span class="av sm ${m.kind==='out'?'out':''}">${m.kind==='in'?'↓':'↑'}</span><span class="mid"><b>${m.kind==='in'?t('came'):t('gone')} · ${nf(m.qty)} ${u}${clipBadge(m)}</b><small>${fdate(m.date)} · <span class="num">${money(m.price)}</span>${m.kind==='out'?` · ${t('profit')} <span class="num">${money(profitOf(m))}</span>`:''}${m.note?' · '+esc(m.note):''}</small></span><span class="amt num ${m.kind==='in'?'neg':'pos'}">${money(m.qty*m.price)}</span></button>`).join('')||`<div class="empty">—</div>`}</div>`,
+ foot:`<button class="btn" data-act="addMove" data-v="in" data-id="${pr.id}">↓ ${t('came')}</button><button class="btn red" data-act="addMove" data-v="out" data-id="${pr.id}">↑ ${t('gone')}</button>`};
+};
+SCR.prodForm=(p,s)=>{
+ const pr=p.id?B().products.find(x=>x.id===p.id):null;const st=s.st||(s.st={unit:pr?pr.unit:'pcs',ctx:mediaCtx(pr?.media)});s.leave=()=>dropMedia(st.ctx);
+ const quick=['pcs','kg','l','pack'];if(!quick.includes(st.unit))quick.unshift(st.unit);
+ return{bar:bar(pr?t('editProduct'):t('addProduct'),true),
+ html:`<form id="F" novalidate>${fInp('name',t('productName'),p.name??pr?.name??'','text','required autocomplete="off" placeholder="'+esc(t('itemHint'))+'"')}
+ <div style="display:flex;justify-content:space-between;align-items:center;margin:0 20px 8px"><span class="flab" style="margin:0">${t('unit')}</span><button type="button" class="link" data-act="prodUnitAll">${t('seeAll')}</button></div>
+ <div class="uchips">${quick.map(u=>`<button type="button" class="chip${st.unit===u?' on':''}" data-pu="${u}">${esc(unitLong(u))}, ${esc(unitShort(u))}</button>`).join('')}</div>
+ <div class="f2">${fInp('sale',t('salePrice')+' ('+curSym(B().currency)+')',p.sale??(pr?pr.sale:''),'text','inputmode="decimal" placeholder="0.00"')}${fInp('cost',t('costPrice')+' ('+curSym(B().currency)+')',p.cost??(pr?pr.cost:''),'text','inputmode="decimal" placeholder="0.00"')}</div>
+ ${pr?'':fInp('qty',t('initialStock'),p.qty??'','text','inputmode="decimal"')}${fInp('low',t('lowAlert'),p.low??(pr?pr.low:'3'),'text','inputmode="decimal"')}${mediaField()}
+ ${pr?`<p class="note"><button type="button" class="link" data-act="delProduct" data-id="${pr.id}" style="color:var(--r)">${t('delete')}</button></p>`:''}</form>`,
+ foot:`<button class="btn" form="F">${t('save')}</button>`,
+ after:el=>{const f=el.querySelector('#F');wireMedia(f,st.ctx);
+  f._unit=u=>{st.unit=u;keepForm()};
+  f.querySelectorAll('[data-pu]').forEach(b=>b.addEventListener('click',()=>{st.unit=b.dataset.pu;f.querySelectorAll('[data-pu]').forEach(x=>x.classList.toggle('on',x===b))}));
+  f.addEventListener('submit',ev=>{ev.preventDefault();const fd=new FormData(f);const name=fd.get('name').trim();if(!name)return err(f,'name',t('required'));const n=k=>Math.max(0,parseAmt(fd.get(k))||0);
+   const o={name,unit:st.unit,sale:n('sale'),cost:n('cost'),low:n('low'),media:commitMedia(st.ctx)};
+   if(pr){Object.assign(pr,o);save();done()}else{const x={id:uid(),created:today(),...o};B().products.push(x);const q=n('qty');if(q>0)B().moves.push({id:uid(),pid:x.id,kind:'in',qty:q,price:o.cost,cost:o.cost,date:today(),media:[],ts:Date.now()});save();s.saved=true;ST.pop();push('product',{id:x.id})}})}};
+};
+SCR.move=(p,s)=>{
+ const b=B(),m=p.mid?b.moves.find(x=>x.id===p.mid):null,pr=b.products.find(x=>x.id===(m?m.pid:p.pid));if(!pr)return null;
+ const kind=m?m.kind:p.kind,u=unitShort(pr.unit);const st=s.st||(s.st={ctx:mediaCtx(m?.media)});s.leave=()=>dropMedia(st.ctx);
+ return{bar:bar(kind==='in'?t('came'):t('gone'),true),
+ html:`<form id="F" novalidate><div class="h2">${esc(pr.name)}</div><p class="note" style="margin-top:-6px">${t('inStock')}: <b class="num" style="color:var(--ink)">${nf(stockOf(pr.id))} ${esc(u)}</b></p>
+ <label class="f" style="text-align:center"><span class="mut">${t('qty')}</span><input class="inp num" name="qty" inputmode="decimal" autocomplete="off" required value="${esc(m?m.qty:'')}" placeholder="0" style="font-size:40px;font-weight:700;text-align:center;border:0;color:var(--g)"><span class="mut">${esc(u)}</span></label>
+ <div class="f2">${fInp('price',(kind==='in'?t('costPrice'):t('salePrice'))+' ('+curSym(b.currency)+')',m?m.price:(kind==='in'?pr.cost:pr.sale),'text','inputmode="decimal"')}${fInp('date',t('date'),m?m.date:today(),'date')}</div>
+ ${fInp('note',t('note'),m?.note||'')}${mediaField()}
+ ${m?`<p class="note"><button type="button" class="link" data-act="delMove" data-id="${m.id}" style="color:var(--r)">${t('delete')}</button></p>`:''}</form>`,
+ foot:`<button class="btn ${kind==='out'?'red':''}" form="F">${t('done')}</button>`,
+ after:el=>{const f=el.querySelector('#F');wireMedia(f,st.ctx);if(!m)setTimeout(()=>f.qty.focus(),350);
+  f.addEventListener('submit',ev=>{ev.preventDefault();const fd=new FormData(f);const qty=parseAmt(fd.get('qty'));if(!(qty>0))return err(f,'qty',t('badAmount'));
+   const avail=stockOf(pr.id)+(m?(m.kind==='out'?m.qty:-m.qty):0);if(kind==='out'&&qty>avail)return err(f,'qty',t('notEnough')+' ('+nf(avail)+' '+u+')');
+   const o={kind,qty,price:Math.max(0,parseAmt(fd.get('price'))||0),cost:m?.cost??pr.cost,date:fd.get('date')||today(),note:fd.get('note').trim(),media:commitMedia(st.ctx)};
+   if(m)Object.assign(m,o);else b.moves.push({id:uid(),pid:pr.id,ts:Date.now(),...o});save();done()})}};
+};
+
+/* ---------- reports ---------- */
+SCR.reports=()=>{
+ const b=B(),p=UI.rperiod,E=b.entries.filter(e=>inP(e.date,p)),C=b.cash.filter(x=>inP(x.date,p)&&(x.unit||b.currency)===b.currency),M=b.moves.filter(m=>inP(m.date,p)&&m.kind==='out');
+ const by=arr=>{const r={};arr.forEach(e=>{const k=keyOf(e);r[k]=(r[k]||0)+e.amt});return r};
+ const given=by(E.filter(e=>e.kind==='gave')),back=by(E.filter(e=>e.kind==='got'));
+ const inc=sum(C.filter(x=>x.kind==='in'),x=>x.amt),exp=sum(C.filter(x=>x.kind==='out'),x=>x.amt),sales=sum(M,m=>m.qty*m.price),prof=sum(M,profitOf);
+ const n=p==='today'||p==='week'?7:p==='year'||p==='all'?30:Math.max(7,new Date().getDate());
+ const days=[...Array(n)].map((_,i)=>ago(n-1-i)),cc=b.cash.filter(x=>(x.unit||b.currency)===b.currency),pts=days.map(d=>[sum(cc.filter(x=>x.date===d&&x.kind==='in'),x=>x.amt),sum(cc.filter(x=>x.date===d&&x.kind==='out'),x=>x.amt)]),mx=Math.max(1,...pts.flat());
+ const top=dItems('get').sort((a,z)=>z.v-a.v).slice(0,5),tv=top[0]?.v||1;
+ const bs={};M.forEach(m=>{bs[m.pid]=(bs[m.pid]||0)+m.qty*m.price});const topP=Object.entries(bs).sort((a,z)=>z[1]-a[1]).slice(0,5),tp=topP[0]?.[1]||1;
+ return{html:rootHead(t('reports'),bizChip())+periodChips('rperiod')+`<div class="balc" style="background:var(--gs)"><span>${t('net')}</span><b class="num ${inc-exp>=0?'pos':'neg'}">${money(inc-exp)}</b></div>
+ <div class="kv"><div><span>${t('income')}</span><b class="num pos">${money(inc)}</b></div><div><span>${t('expense')}</span><b class="num neg">${money(exp)}</b></div><div><span>${t('debtsGiven')}</span><b class="num neg">${msum(given)}</b></div><div><span>${t('debtsBack')}</span><b class="num pos">${msum(back)}</b></div><div><span>${t('sales')}</span><b class="num">${money(sales)}</b></div><div><span>${t('profit')}</span><b class="num ${prof>=0?'pos':'neg'}">${money(prof)}</b></div></div>
+ <div class="sec">${t('dailyCash')}</div><div class="bars" role="img" aria-label="${t('dailyCash')}">${pts.map((v,i)=>`<div title="${esc(fdate(days[i]))}"><i class="a" style="height:${v[0]/mx*100}%"></i><i class="b" style="height:${v[1]/mx*100}%"></i></div>`).join('')}</div><div class="axis"><span>${fdate(days[0])}</span><span><span class="pos">■</span> ${t('income')} <span class="neg">■</span> ${t('expense')}</span><span>${fdate(days[days.length-1])}</span></div>
+ <div class="sec">${t('topDebtors')}</div><div class="list">${top.map(x=>`<button class="row" data-act="openCustomer" data-id="${x.c.id}">${avatar(x.c,'sm')}<span class="mid"><b>${esc(x.c.name)}</b><span class="meter"><i style="width:${Math.max(0,x.v)/tv*100}%"></i></span></span><span class="amt num pos">${msum(x.m)}</span></button>`).join('')||`<div class="empty">${t('noDebtors')}</div>`}</div>
+ <div class="sec">${t('sales')}</div><div class="list">${topP.map(([pid,v])=>{const pr=b.products.find(x=>x.id===pid);return pr?`<button class="row" data-act="openProduct" data-id="${pid}"><span class="av sm">${initial(pr.name)}</span><span class="mid"><b>${esc(pr.name)}</b><span class="meter"><i style="width:${v/tp*100}%"></i></span></span><span class="amt num">${money(v)}</span></button>`:''}).join('')||`<div class="empty">${t('noSales')}</div>`}</div>
+ <div style="margin:18px 20px"><button class="btn ghost" style="width:100%" data-act="reportCsv">${ic('dl',20)} ${t('downloadCsv')}</button></div>`};
+};
+
+/* ---------- profile & settings ---------- */
+const mrow=(icon,label,act,extra='')=>`<button class="mrow" data-act="${act}">${ic(icon,26,1.7).replace('<svg','<svg class="lead"')}<span>${label}${extra?`<br><small>${extra}</small>`:''}</span>${ic('chev',22)}</button>`;
+SCR.profile=()=>{const b=B();return{html:rootHead(t('profile'))+`<div class="pf"><span class="av">${ic('store',36,1.6)}</span><b>${esc(b.name)}</b><small>${esc((CATS.find(c=>c[0]===b.type)||CATS[CATS.length-1])[LI[S.lang]])} · ${esc(b.currency)}</small></div>
+ <div class="list">${mrow('store',t('editBusiness'),'go:setBiz')}${mrow('layers',t('businesses'),'go:bizList',S.biz.length+'')}${mrow('globe',t('language'),'go:setLang',LANGS.find(l=>l[0]===S.lang)[1])}${mrow('bell',t('reminders'),'go:setRem',S.rem.auto?t('autoRemind'):'')}${mrow('media',t('mediaQuality'),'go:setMedia',S.set.media==='original'?t('mOriginal'):t('mReduced'))}${mrow('lock',t('security'),'go:setPin',S.pin?t('pinOn'):t('pinOff'))}${mrow('sync',t('sync'),'go:setSync')}${mrow('info',t('about'),'go:about')}${mrow('trash',t('clearAll'),'clearAll')}</div>`}};
+SCR.setBiz=()=>{const b=B();return{bar:bar(t('editBusiness')),html:`<form id="F" novalidate><div class="h2">${t('editBusiness')}</div>${fInp('name',t('businessName'),b.name,'text','required')}${fSel('type',t('businessType'),CATS.map(c=>[c[0],c[LI[S.lang]]]),b.type)}${fSel('currency',t('currency'),CURS.map(c=>[c[0],c[3][lix()]+' · '+c[1]]),b.currency)}${fInp('address',t('address'),b.address||'')}
+ ${S.biz.length>1?`<p class="note"><button type="button" class="link" data-act="delBiz" style="color:var(--r)">${t('deleteBusiness')}</button></p>`:''}</form>`,foot:`<button class="btn" form="F">${t('save')}</button>`,
+ after:el=>el.querySelector('#F').addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(e.target),n=fd.get('name').trim();if(!n)return err(e.target,'name',t('required'));Object.assign(B(),{name:n,type:fd.get('type'),currency:fd.get('currency'),address:fd.get('address').trim()});save();toast(t('saved'));done()})}};
+SCR.bizList=()=>({bar:bar(t('businesses')),html:`<div class="h2">${t('businesses')}</div><div class="list">${S.biz.map(b=>`<button class="opt${b.id===S.cur?' on':''}" style="padding:0" data-act="bizUse" data-id="${b.id}"><span class="rd"></span>${esc(b.name)}<small>${b.customers.length} · ${esc(b.currency)}</small></button>`).join('')}</div>`,foot:`<button class="btn" data-act="addBiz">+ ${t('newBusiness')}</button>`});
+SCR.setLang=()=>({bar:bar(t('language')),html:`<div class="h2">${t('language')}</div><div class="list">${LANGS.map(l=>`<button class="opt${S.lang===l[0]?' on':''}" style="padding:0;min-height:64px;font-size:19px" data-act="lang" data-v="${l[0]}"><span class="rd"></span>${l[1]}</button>`).join('')}</div>`});
+SCR.setRem=()=>{const R=S.rem;return{bar:bar(t('reminders')),html:`<div class="h2">${t('reminders')}</div><label class="f"><span>${t('reminderTpl')}</span><textarea class="inp" id="tpl" rows="4">${esc(S.tpl||t('tplDefault'))}</textarea></label><p class="ptxt" style="margin-top:-8px">${t('tplHint')}</p>
+ ${AND?tgl('rAuto',t('autoRemind'),R.auto):''}<div id="rOpts" ${R.auto||!AND?'':'hidden'}><div class="f2" style="margin-top:10px"><label class="f"><span>${t('remindTime')}</span><input class="inp" type="time" id="rTime" value="${esc(R.time)}"></label><label class="f"><span>${t('remindEvery')}</span><select class="sel" id="rEvery">${[1,2,3,5,7,14].map(n=>`<option value="${n}"${+R.every===n?' selected':''}>${n} ${t('days')}</option>`).join('')}</select></label></div>
+ ${AND?`<div class="flab" style="margin:0 20px 6px">${t('channel')}</div>${seg('rch',[['whatsapp','WhatsApp'],['whatsapp_business','WA Business'],['telegram','Telegram'],['sms','SMS']],R.channel)}${tgl('rSms',t('autoSms'),R.autoSms)}`:''}</div>
+ <p class="ptxt" style="margin-top:12px">${AND?t('autoHow'):HOSTED||IOS?t('calHow'):t('webAuto')}</p>${AND?'':`<div style="margin:0 20px"><button class="btn" style="width:100%" data-act="icsExport">${ic('cal',20)} ${t('toCalendar')}</button></div>`}`,
+ after:el=>{const q=s=>el.querySelector(s);
+  q('#tpl').addEventListener('change',e=>{const v=e.target.value.trim();S.tpl=v===t('tplDefault')?'':v;save();toast(t('saved'))});
+  q('#rAuto')?.addEventListener('change',e=>{S.rem.auto=e.target.checked;q('#rOpts').hidden=!S.rem.auto;if(AND&&S.rem.auto)AND.requestNotifications();save()});
+  q('#rTime').addEventListener('change',e=>{S.rem.time=e.target.value||'10:00';save()});q('#rEvery').addEventListener('change',e=>{S.rem.every=+e.target.value;save()});
+  el.querySelectorAll('[name=rch]').forEach(r=>r.addEventListener('change',()=>{S.rem.channel=r.value;save()}));
+  q('#rSms')?.addEventListener('change',e=>{S.rem.autoSms=e.target.checked;if(S.rem.autoSms)AND.requestSms();save()})}}};
+SCR.setMedia=()=>({bar:bar(t('mediaQuality')),html:`<div class="h2">${t('mediaQuality')}</div><div class="list">${[['reduced',t('mReduced')],['original',t('mOriginal')]].map(o=>`<button class="opt${S.set.media===o[0]?' on':''}" style="padding:0;min-height:64px" data-act="mq" data-v="${o[0]}"><span class="rd"></span>${o[1]}</button>`).join('')}</div><p class="ptxt" style="margin-top:14px">${t('mediaPrivate')}${AND?'':' '+t('webVideoNote')}</p><p class="ptxt">${t('mediaUsed')}: <b style="color:var(--ink)">${kb(sum(allMedia(),m=>m.size||0))}</b></p>`});
+let bioWeb=false;
+const WA={rnd:n=>crypto.getRandomValues(new Uint8Array(n)),b64:u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64:s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),
+ async avail(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}},
+ async enroll(){const c=await navigator.credentials.create({publicKey:{rp:{name:'Esep'},user:{id:this.rnd(16),name:'Esep',displayName:'Esep'},challenge:this.rnd(32),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},attestation:'none',timeout:60000}});return c?this.b64(c.rawId):null},
+ async auth(id){const r=await navigator.credentials.get({publicKey:{challenge:this.rnd(32),allowCredentials:[{type:'public-key',id:this.unb64(id),transports:['internal']}],userVerification:'required',timeout:60000}});return !!r}};
+const bioOK=()=>{try{return AND?!!AND.bioAvailable():bioWeb}catch(e){return false}};
+SCR.setPin=()=>({bar:bar(t('security')),html:`<div class="h2">${t('security')}</div><div class="list">${S.pin?mrow('lock',t('changePin'),'pinSet')+mrow('lock',t('lock'),'lockNow')+mrow('trash',t('removePin'),'pinOff'):mrow('lock',t('setPin'),'pinSet')}</div>
+ <div style="margin-top:14px">${tgl('bioT',t('useBio'),!!S.bio&&!!S.pin)}</div><p class="ptxt">${!S.pin?t('bioNeedPin'):!bioOK()?(AND||bioWeb||IOS?t('bioNA'):t('bioWeb')):(S.pin?t('pinOn'):t('pinOff'))}</p>`,
+ after:el=>{const b=el.querySelector('#bioT');b.disabled=!S.pin||!bioOK();b.addEventListener('change',async()=>{if(b.checked){if(!AND){try{const id=await WA.enroll();if(!id)throw 0;S.waId=id}catch(e){b.checked=false;return}}else{const ok=await bioAuth();if(!ok){b.checked=false;return}}S.bio=true}else{S.bio=false;delete S.waId}save()})}});
+window.__bio=(rid,ok)=>{const p=pend[rid];delete pend[rid];if(p)p(!!ok)};
+const bioAuth=()=>new Promise(res=>{if(!AND){if(!S.waId)return res(false);WA.auth(S.waId).then(res,()=>res(false));return}const r='b'+(++reqN);pend[r]=res;AND.bioAuth(r,t('bioTitle'),t('cancel'))});
+SCR.setSync=()=>{const info=AND?JSON.parse(AND.syncInfo()):null;return{bar:bar(t('sync')),html:`<div class="h2">${t('sync')}</div>`+(AND?`
+ <div class="balc"><span>${t('syncFile')}</span><b style="font-size:16px">${info.name?esc(info.name):t('syncNone')}</b></div>
+ <div class="kv"><button class="btn ghost" data-act="syncCreate">${t('syncCreate')}</button><button class="btn ghost" data-act="syncPick">${t('syncPick')}</button></div>
+ ${info.name?`${tgl('sAuto',t('syncAuto'),info.auto)}<div class="kv"><button class="btn" data-act="syncNow">${ic('sync',20,2)} ${t('syncNow')}</button><button class="btn ghost" data-act="syncLoad">${t('syncLoad')}</button></div><p class="ptxt">${t('syncLast')}: <b id="sLast" style="color:var(--ink)">${info.last?new Date(info.last).toLocaleString(LOC[S.lang]):t('never')}</b></p>`:''}
+ <p class="ptxt">${t('syncHelp')}</p><p class="ptxt">${t('phoneBackup')}</p><p class="ptxt">${t('icloudNote')}</p>`:`<p class="ptxt">${HOSTED?t('syncLocal'):docRef?t('syncCloud'):t('syncLocal')}</p><p class="ptxt">${HOSTED||IOS?t('iosBackupHelp'):t('webBackupHelp')}</p><p class="ptxt">${t('syncLast')}: <b style="color:var(--ink)">${S.lastBackup?fdate(S.lastBackup):t('never')}</b></p>`)+
+ `<div class="sec">${t('backup')}</div><div class="kv"><button class="btn ghost" data-act="export">${ic('dl',20)} ${t('exportData')}</button>${AND?`<button class="btn ghost" data-act="import">${t('importData')}</button>`:`<label class="btn ghost">${t('importData')}<input type="file" id="imp" accept=".json,.zip,application/json,application/zip" hidden></label>`}</div>`,
+ after:el=>{el.querySelector('#sAuto')?.addEventListener('change',e=>{AND.setSyncAuto(e.target.checked);if(e.target.checked)AND.syncNow(JSON.stringify(S),false)});el.querySelector('#imp')?.addEventListener('change',e=>{const f=e.target.files[0];if(f)importFile(f)})}}};
+SCR.about=()=>({bar:bar(t('about')),html:`<div class="pf" style="margin-top:20px"><span class="av" style="background:var(--g);color:#fff">${ic('store',40,1.8)}</span><b>Esep</b><small>1.1</small></div><p class="ptxt" style="font-size:16px;color:var(--ink)">${t('aboutText')}</p>`});
+
+/* backup / sync glue */
+function loadJSZip(){return window.JSZip?Promise.resolve(window.JSZip):new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>res(window.JSZip);s.onerror=rej;document.head.append(s)})}
+async function importFile(f){
+ const head=new Uint8Array(await f.slice(0,2).arrayBuffer());
+ if(head[0]===0x50&&head[1]===0x4b){try{const Z=await loadJSZip();const z=await Z.loadAsync(f);const dj=z.file('data.json');if(!dj)throw 0;const d=migrate(JSON.parse(await dj.async('string')));if(!d)throw 0;
+  const byId={};d.biz.flatMap(b=>[...b.entries,...b.cash,...b.moves,...b.products].flatMap(x=>x.media||[]).concat(b.customers.filter(c=>c.photo).map(c=>c.photo))).forEach(m=>byId[m.id+'.'+m.ext]=m);
+  for(const [name,zf] of Object.entries(z.files)){if(!name.startsWith('media/')||zf.dir)continue;const m=byId[name.slice(6)];if(!m)continue;const blob=new Blob([await zf.async('uint8array')],{type:m.mime||''});await MS.tx('readwrite',st=>st.put(blob,m.id))}
+  S=d;S.ts=Date.now();save();setRoot('profile');toast(t('restored'))}catch(e){toast(t('badFile'))}return}
+ importText(await f.text())}
+async function importText(txt){const d=unwrap(txt);if(!d){toast(t('badFile'));return}
+ try{const r=JSON.parse(txt);if(r.media&&!AND){for(const [id,o] of Object.entries(r.media)){const bin=atob(o.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);await MS.tx('readwrite',st=>st.put(new Blob([u],{type:o.mime}),id))}}}catch(e){}
+ S=d;S.ts=Date.now();save();setRoot('profile');toast(t('restored'))}
+async function exportWeb(){const media={};for(const m of allMedia()){if(m.src)continue;try{const b=await MS.getBlob(m);if(b){const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(b)});media[m.id]={mime:b.type,b64}}}catch(e){}}
+ S.lastBackup=today();save();download(`esep-backup-${today()}.json`,JSON.stringify({esep:2,data:S,media}),'application/json')}
+function unwrap(json){try{const o=JSON.parse(json),d=migrate(o.data||o);if(d&&o.media&&AND){const byId={};d.biz.flatMap(b=>[...b.entries,...b.cash,...b.moves,...b.products].flatMap(x=>x.media||[]).concat(b.customers.filter(c=>c.photo).map(c=>c.photo))).forEach(m=>byId[m.id]=m);for(const [id,v] of Object.entries(o.media))if(byId[id])AND.saveMediaB64(id+'.'+byId[id].ext,v.b64)}return d}catch(e){return null}}
+window.__sync=(ev,ok,payload)=>{
+ if(ev==='write'){if(payload==='manual')toast(ok?t('syncOk'):t('syncFail'));const l=$('#sLast');if(l&&ok)l.textContent=new Date().toLocaleString(LOC[S.lang]);return}
+ if(ev==='picked'){render();if(ok&&payload)loadFromSync(payload,'ask');else if(ok)AND.syncNow(JSON.stringify(S),true);return}
+ if(ev==='read'){const i=payload.indexOf('\n'),tag=payload.slice(0,i),json=payload.slice(i+1);if(!ok){if(tag!=='start'&&tag!=='pull')toast(t('syncFail'));return}loadFromSync(json,tag);return}
+ if(ev==='imported'){if(ok&&payload){const d=unwrap(payload);if(d){S=d;S.ts=Date.now();save();setRoot('profile');toast(t('restored'))}else toast(t('badFile'))}else if(payload!=='cancel')toast(t('badFile'))}
+};
+async function loadFromSync(json,tag){const d=unwrap(json);if(!d){if(tag!=='start'&&tag!=='pull')toast(t('badFile'));return}
+ if(tag==='start'||tag==='pull'){if((d.ts||0)>(S.ts||0)){S=d;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}render();toast(t('loadedNewer'))}return}
+ if(await ask(t('sureLoad'),t('syncLoad'),false)){S=d;save();render();toast(t('restored'))}}
+window.__remlog=json=>{try{Object.assign(S.remLog,JSON.parse(json));localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+window.__perm=(what,ok)=>{if(!ok&&what==='sms'){S.rem.autoSms=false;save();render()}};
+
+/* ---------- PIN ---------- */
+const hash=async p=>{try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('esep:'+p));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'p'+p}};
+function pinPad(title,onDone){
+ const Ly=document.createElement('div');Ly.className='pinpad';let v='';
+ const draw=msg=>{const extra=[...Ly.querySelectorAll(':scope>.ib,:scope>.link')];Ly.innerHTML=`<h2>${esc(msg||title)}</h2><div class="dots">${[0,1,2,3].map(i=>`<i class="${i<v.length?'f':''}"></i>`).join('')}</div><div class="keys">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button type="button" data-k="${k}" aria-label="${k}">${k}</button>`).join('')}</div>`;extra.forEach(x=>Ly.append(x))};
+ draw();document.body.append(Ly);
+ const press=async k=>{if(k==='⌫')v=v.slice(0,-1);else if(v.length<4)v+=k;draw();if(v.length===4){const r=await onDone(v);if(r===true)Ly.remove();else{v='';draw(r)}}};
+ Ly.addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k)press(k.dataset.k)});
+ const kd=e=>{if(!document.body.contains(Ly))return document.removeEventListener('keydown',kd);if(/^\d$/.test(e.key))press(e.key);if(e.key==='Backspace')press('⌫')};document.addEventListener('keydown',kd);
+ return Ly;
+}
+function lock(){unlocked=false;if(document.querySelector('.pinpad'))return;const Ly=pinPad(t('enterPin'),async v=>{if(await hash(v)===S.pin){unlocked=true;return true}return t('wrongPin')});
+ if(S.bio&&bioOK()){const go=async()=>{if(await bioAuth()){unlocked=true;Ly.remove()}};const bb=document.createElement('button');bb.type='button';bb.className='ib';bb.style.cssText='width:76px;height:76px;background:var(--gs);color:var(--gt)';bb.setAttribute('aria-label',t('useBio'));bb.innerHTML=ic('finger',40,1.6);bb.onclick=go;Ly.append(bb);if(AND)setTimeout(go,300)}}
+function setPin(){let first='';const Ly=pinPad(t('newPin'),async v=>{if(!first){first=v;return t('repeatPin')}if(v===first){S.pin=await hash(v);unlocked=true;save();render();return true}first='';return t('wrongPin')});
+ const x=document.createElement('button');x.className='link';x.textContent=t('cancel');x.onclick=()=>Ly.remove();Ly.append(x)}
+
+/* ---------- gestures: swipe from the left edge to go back, pull down to refresh ---------- */
+{let sx=0,sy=0,mode='',dx=0,dy=0;const P=$('#ptr');
+ addEventListener('touchstart',e=>{if($('#ov')||$('.pinpad')||$('.kp:not([hidden])'))return;const tt=e.touches[0];sx=tt.clientX;sy=tt.clientY;dx=dy=0;mode=(ST.length>1&&sx<28)?'back':(ST.length===1&&scrollY<=0)?'pull':''},{passive:true});
+ addEventListener('touchmove',e=>{if(!mode)return;const tt=e.touches[0];dx=tt.clientX-sx;dy=tt.clientY-sy;const sc=$('.scr');
+  if(mode==='back'){if(Math.abs(dy)>Math.abs(dx)&&dx<20){mode='';return}if(sc){sc.style.transition='none';sc.style.transform=`translateX(${Math.max(0,dx)}px)`;sc.style.boxShadow='-10px 0 30px rgba(0,0,0,.12)'}}
+  else if(mode==='pull'){if(dy<0||Math.abs(dx)>Math.abs(dy)){mode='';P.style.opacity=0;return}const h=Math.min(dy*.5,90);P.style.transform=`translateY(${h}px) rotate(${dy*2}deg)`;P.style.opacity=Math.min(1,dy/80)}},{passive:true});
+ addEventListener('touchend',()=>{const sc=$('.scr');
+  if(mode==='back'&&sc){if(dx>innerWidth*.3){sc.style.transition='transform .18s ease-out';sc.style.transform='translateX(100%)';setTimeout(()=>{const s=ST.pop();s.leave&&s.leave();show()},170)}else{sc.style.transition='transform .2s';sc.style.transform='';sc.style.boxShadow=''}}
+  if(mode==='pull'){if(dy>130){P.classList.add('spin');P.style.transform='translateY(60px)';P.style.opacity=1;if(AND){try{if(JSON.parse(AND.syncInfo()).name)AND.syncLoad('pull')}catch(e){}}setTimeout(()=>{render();P.classList.remove('spin');P.style.opacity=0;P.style.transform='';toast(t('updated'))},650)}else{P.style.opacity=0;P.style.transform=''}}
+  mode=''})}
+
+/* ---------- actions ---------- */
+document.addEventListener('click',async ev=>{
+ const sent=ev.target.closest('[data-sent]');if(sent){S.remLog[sent.dataset.sent]=today();save();setTimeout(()=>{if(UI.tab==='debts'&&ST.length===1&&!$('#ov'))render()},800)}
+ const op=ev.target.closest('[data-open]');if(op&&AND){AND.openIn(op.dataset.open,op.dataset.url);return}
+ const cp=ev.target.closest('[data-copy]');if(cp){copy(cp.dataset.copy);return}
+ const sh=ev.target.closest('[data-share]');if(sh){shareText(sh.dataset.share);return}
+ const tb=ev.target.closest('[data-tab]');if(tb){if(UI.tab===tb.dataset.tab&&ST.length===1){scrollTo({top:0,behavior:'smooth'});return}setRoot(tb.dataset.tab);return}
+ const a=ev.target.closest('[data-act]');if(!a)return;const id=a.dataset.id,v=a.dataset.v,b=B(),act=a.dataset.act;
+ if(act.startsWith('go:')){push(act.slice(3));return}
+ const F=$('#F');
+ switch(act){
+  case 'back':pop();break;
+  case 'bizSwitch':sheet(`<h2>${t('businesses')}</h2>${S.biz.map(x=>`<button type="button" class="opt${x.id===S.cur?' on':''}" data-b="${x.id}"><span class="rd"></span>${esc(x.name)}<small>${esc(x.currency)}</small></button>`).join('')}<div class="acts"><button type="button" class="btn ghost" data-new>+ ${t('newBusiness')}</button></div>`,null,f=>{f.addEventListener('click',e=>{const o=e.target.closest('[data-b]');if(o){S.cur=o.dataset.b;UI.sel.clear();save();close();render()}if(e.target.closest('[data-new]')){close();bizNew()}})});break;
+  case 'bizUse':S.cur=id;save();render();break;
+  case 'addBiz':bizNew();break;
+  case 'filter':UI.filter=v;render();break;
+  case 'sortC':sortSheet(UI.sort,[['new',t('sortNew')],['az',t('sortAZ')],['high',t('sortHigh')],['low',t('sortLow')]],o=>{UI.sort=o;cList()});break;
+  case 'period':UI[a.dataset.k]=v;render();break;
+  case 'dtab':UI.dtab=v;UI.sel.clear();render();break;
+  case 'sortD':sortSheet(UI.dsort,[['amount',t('sortHigh')],['low',t('sortLow')],['old',t('sortOld')]],o=>{UI.dsort=o;render()});break;
+  case 'selAll':{const ids=[...document.querySelectorAll('[data-sel]')].map(c=>c.dataset.sel);const allOn=ids.every(i=>UI.sel.has(i));ids.forEach(i=>allOn?UI.sel.delete(i):UI.sel.add(i));render();break}
+  case 'dateSel':dateSheet([...UI.sel],UI.dside);break;
+  case 'dateOne':dateSheet([id],a.dataset.s||'get');break;
+  case 'remindOne':case 'remind':remindSheet(b.customers.find(c=>c.id===id));break;
+  case 'remindAll':remindAll();break;
+  case 'newDebt':newDebtSheet();break;
+  case 'icsExport':icsExport();break;
+  case 'backupNow':push('setSync');break;
+  case 'payDebt':{const m=side(balMap(id),UI.dside),k=Object.keys(m).includes(b.currency)?b.currency:Object.keys(m)[0];push('entry',{cid:id,kind:UI.dside==='get'?'got':'gave',amt:m[k],unit:k});break}
+  case 'addCustomer':push('custForm');break;
+  case 'openCustomer':UI.hf=null;push('customer',{id});break;
+  case 'editCustomer':push('custForm',{id});break;
+  case 'delCustomer':if(await ask(t('sureDeleteCustomer'),t('delete'))){delMediaOf([...b.entries.filter(e=>e.cid===id),b.customers.find(c=>c.id===id)]);b.customers=b.customers.filter(x=>x.id!==id);b.entries=b.entries.filter(e=>e.cid!==id);save();curS().saved=true;ST.pop();ST.pop();show('out')}break;
+  case 'contactPick':{const c=await pickContact();if(c&&F){if(c.name&&!F.name.value.trim())F.name.value=c.name;if(c.phone)F.phone.value=c.phone}break}
+  case 'avPick':{const A=curS().av;sheet(`<h2>${t('profilePhoto')}</h2><div class="list">${mrow('photo',t('camera'),'avCam')}${mrow('gallery',t('gallery'),'avGal')}${A.photo?mrow('trash',t('removeMediaQ'),'avDel'):''}</div>`);break}
+  case 'avCam':case 'avGal':{close();const A=curS().av;const m=await capture(act==='avCam'?'avatarCam':'avatarGal');if(m){A.added.push(m);A.photo=m;keepForm()}break}
+  case 'avDel':{close();curS().av.photo=null;keepForm();break}
+  case 'histFilter':histFilter();break;
+  case 'custCsv':custCsv(b.customers.find(c=>c.id===id));break;
+  case 'custShare':shareText(custText(b.customers.find(c=>c.id===id)));break;
+  case 'addEntry':push('entry',{cid:id,kind:v});break;
+  case 'editEntry':push('entry',{eid:id});break;
+  case 'delEntry':if(await ask(t('sureDeleteEntry'),t('delete'))){const e=b.entries.find(x=>x.id===id);delMediaOf([e]);b.entries=b.entries.filter(x=>x.id!==id);save();done()}break;
+  case 'unitPick':unitPicker(curUnit(),u=>F&&F._unit(u));break;
+  case 'curPick':unitPicker(curUnit(),u=>F&&F._unit(u),true);break;
+  case 'prodUnitAll':unitPicker(curS().st.unit,u=>F&&F._unit(u));break;
+  case 'addCash':push('cash',{kind:v});break;
+  case 'editCash':push('cash',{id});break;
+  case 'delCash':if(await ask(t('sureDeleteEntry'),t('delete'))){delMediaOf([b.cash.find(x=>x.id===id)]);b.cash=b.cash.filter(x=>x.id!==id);save();done()}break;
+  case 'addProduct':push('prodForm');break;
+  case 'openProduct':push('product',{id});break;
+  case 'editProduct':push('prodForm',{id});break;
+  case 'delProduct':if(await ask(t('sureDeleteProduct'),t('delete'))){delMediaOf([b.products.find(x=>x.id===id),...b.moves.filter(m=>m.pid===id)]);b.products=b.products.filter(x=>x.id!==id);b.moves=b.moves.filter(m=>m.pid!==id);save();curS().saved=true;ST.pop();ST.pop();show('out')}break;
+  case 'addMove':push('move',{pid:id,kind:v});break;
+  case 'editMove':push('move',{mid:id});break;
+  case 'delMove':if(await ask(t('sureDeleteEntry'),t('delete'))){delMediaOf([b.moves.find(x=>x.id===id)]);b.moves=b.moves.filter(x=>x.id!==id);save();done()}break;
+  case 'reportCsv':{const p=UI.rperiod,rows=[[t('date'),t('type'),t('customer')+' / '+t('productName'),t('amount'),t('unitOf'),t('method'),t('note').replace(/ \(.*\)/,'')]];
+   b.entries.filter(e=>inP(e.date,p)).forEach(e=>rows.push([e.date,e.kind==='gave'?t('iGave'):t('iGot'),b.customers.find(c=>c.id===e.cid)?.name,e.amt,keyOf(e).replace('|',' '),'',e.note]));
+   b.cash.filter(x=>inP(x.date,p)).forEach(x=>rows.push([x.date,x.kind==='in'?t('income'):t('expense'),'',x.amt,x.unit||b.currency,x.method==='cash'?t('cash'):t('online'),x.note]));
+   b.moves.filter(m=>inP(m.date,p)).forEach(m=>rows.push([m.date,m.kind==='in'?t('came'):t('gone'),b.products.find(x=>x.id===m.pid)?.name,m.qty*m.price,b.currency,'',m.qty+' × '+m.price]));
+   download(`report ${today()}.csv`,csv([rows[0],...rows.slice(1).sort((x,y)=>x[0].localeCompare(y[0]))]),'text/csv');break}
+  case 'delBiz':sheet(`<h2>${t('deleteBusiness')}</h2><p class="note">${t('typeToDelete')} <b style="color:var(--ink)">${esc(b.name)}</b></p>${fInp('n','','','text','autocomplete="off"')}<div class="acts"><button type="button" class="btn ghost" data-close>${t('cancel')}</button><button class="btn red">${t('delete')}</button></div>`,(fd,f)=>{if(fd.get('n').trim()!==b.name)return err(f,'n',t('typeToDelete'));delMediaOf([...b.entries,...b.cash,...b.moves,...b.products,...b.customers]);S.biz=S.biz.filter(x=>x.id!==b.id);S.cur=S.biz[0].id;save();setRoot('profile')});break;
+  case 'lang':S.lang=v;save();document.documentElement.lang=S.lang==='uz'?'uz-Cyrl':S.lang;render();break;
+  case 'mq':S.set.media=v;save();render();break;
+  case 'pinSet':setPin();break;
+  case 'pinOff':if(await ask(t('removePin')+'?',t('removePin'))){S.pin='';save();render()}break;
+  case 'lockNow':lock();break;
+  case 'export':AND?AND.exportBackup(JSON.stringify(S),`esep-backup-${today()}.zip`):exportWeb();break;
+  case 'import':AND.importBackup();break;
+  case 'syncCreate':AND.syncSetup('create');break;
+  case 'syncPick':AND.syncSetup('pick');break;
+  case 'syncNow':AND.syncNow(JSON.stringify(S),true);break;
+  case 'syncLoad':AND.syncLoad('manual');break;
+  case 'fresh':if(await ask(t('startFresh')+'?',t('startFresh'))){delMediaOf(S.biz.flatMap(x=>[...x.entries,...x.cash,...x.moves,...x.products,...x.customers]));const nb=newBiz(t('business'));S.biz=[nb];S.cur=nb.id;S.sample=false;save();setRoot('profile');push('setBiz')}break;
+  case 'clearAll':if(await ask(t('sureClear'),t('clearAll'))){delMediaOf(S.biz.flatMap(x=>[...x.entries,...x.cash,...x.moves,...x.products,...x.customers]));const nb=newBiz(t('business'));S={v:2,lang:S.lang,cur:nb.id,pin:'',tpl:'',sample:false,set:S.set,rem:DEF_REM(),remLog:{},biz:[nb]};save();setRoot('profile')}break;
+ }
+});
+function curUnit(){const s=curS();return s.st?s.st.unit:B().currency}
+function keepForm(){const f=$('#F');const vals=f?Object.fromEntries(new FormData(f)):{};const s=curS();s.p={...s.p,...vals};render()}
+function bizNew(){sheet(`<h2>${t('newBusiness')}</h2>${fInp('name',t('businessName'),'','text','required')}${fSel('type',t('businessType'),CATS.map(c=>[c[0],c[LI[S.lang]]]),'grocery')}${fSel('currency',t('currency'),CURS.map(c=>[c[0],c[3][lix()]+' · '+c[1]]),B().currency)}<div class="acts"><button type="button" class="btn ghost" data-close>${t('cancel')}</button><button class="btn">${t('save')}</button></div>`,
+ (fd,f)=>{const n=fd.get('name').trim();if(!n)return err(f,'name',t('required'));const nb=newBiz(n,fd.get('type'),fd.get('currency'));S.biz.push(nb);S.cur=nb.id;save();setRoot('customers')})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#ov'))close();else if(ST.length>1)pop()}});
+window.__back=()=>{if(document.querySelector('.pinpad'))return 'exit';if($('#vr'))return 'handled';if($('#ov')){close();return 'handled'}const kp=document.querySelector('.kp:not([hidden])');if(kp){$('#F')?._kpShut?.();return 'handled'}if(ST.length>1){pop();return 'handled'}if(UI.tab!=='customers'){setRoot('customers');return 'handled'}return 'exit'};
+window.__resume=()=>{if(S.pin)lock()};
+
+WA.avail().then(v=>{bioWeb=v});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if(HOSTED&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+S=load();try{if(!localStorage.getItem(LS))localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+document.documentElement.lang=S.lang==='uz'?'uz-Cyrl':S.lang;
+setRoot('customers');if(S.pin)lock();
+if(AND){try{window.__remlog(AND.reminderLog())}catch(e){}sendPlan();try{const i=JSON.parse(AND.syncInfo());if(i.name&&i.auto)AND.syncLoad('start')}catch(e){}}
+connect();
+}
+</script>
+</body>
+</html>
