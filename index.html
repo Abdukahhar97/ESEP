@@ -337,6 +337,32 @@ body.scrolling:not(.sub) .foot{transform:translate3d(0,140%,0);opacity:1;transit
 .icpick small{font-size:13px;font-weight:600;color:var(--mut2)}
 .icpick.on{border:2px solid var(--g);box-shadow:0 0 0 4px rgba(14,190,125,.15),var(--gls)}
 
+/* report buttons, report viewer, exchange rates */
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.repb{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 14px;border-radius:16px;border:1px solid var(--glb);background:var(--gl);box-shadow:var(--gls);color:var(--gt);font:700 15px "Golos Text",system-ui,sans-serif;white-space:nowrap}
+.repv{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;animation:fadein .2s ease}
+.repv header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;border-bottom:1px solid var(--line)}
+.repv header b{flex:1;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.repv .pgs{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px;display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--soft);touch-action:pan-x pan-y pinch-zoom}
+.repv .pgs img{width:100%;max-width:820px;height:auto;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.18);background:#fff}
+.repv.zoom .pgs{align-items:flex-start}.repv.zoom .pgs img{width:200%;max-width:none}
+.repv .pgs small{color:var(--mut);font-size:13px;padding-bottom:6px}
+.repv footer{display:flex;gap:10px;padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);border-top:1px solid var(--line);background:var(--barbg)}
+.repv footer .btn{flex:1}
+body.repon{overflow:hidden}
+.rrow{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.rc{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:800 13px "Golos Text",system-ui,sans-serif;letter-spacing:.5px;color:var(--gt);background:var(--gl);border:1px solid var(--glb);box-shadow:var(--gls)}
+.rrow .mid{flex:1;min-width:0}.rrow .mid b{display:block;font-size:16px}.rrow .mid small{color:var(--mut);font-size:13px}
+.rrow .amt{text-align:right;font-weight:800;font-size:17px}.rrow .amt small{display:block;font-size:12px;font-weight:600}
+.convbox{margin:14px 20px 4px;padding:16px;border-radius:24px;background:var(--gl);border:1px solid var(--glb);box-shadow:var(--gls)}
+.convbox>span{display:block;color:var(--mut2);font-weight:700;font-size:14px}
+.convbox #cr{display:block;font-size:28px;font-weight:800;color:var(--gt);overflow-wrap:anywhere}
+.conv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0}.conv .sel,.conv .inp{width:100%;min-width:0}
+.conv #ca{grid-column:1/-1;font-size:22px;font-weight:700}
+.conv .ib{display:none}
+.rmore summary{margin:18px 20px 6px;color:var(--gt);font-weight:700;cursor:pointer}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
 </style>
 
 <div id="layer"></div>
@@ -478,6 +504,59 @@ exportData:['Download backup','Скачать копию','Көчүрмөнү ж
 importData:['Restore from backup file','Восстановить из файла','Файлдан калыбына келтирүү','Файлдан тиклаш','Yedekten geri yükle',"Файлдан қалпына келтіру","Барқарор кардан аз файл","Fayldan bərpa et","Faýldan dikelt"],
 restored:['Data restored','Данные восстановлены','Маалымат калыбына келди','Маълумотлар тикланди','Veriler geri yüklendi',"Деректер қалпына келтірілді","Маълумот барқарор шуд","Məlumatlar bərpa olundu","Maglumatlar dikeldildi"],
 badFile:['This file is not a backup','Это не файл резервной копии','Бул камдык көчүрмө файлы эмес','Бу захира нусха файли эмас','Bu bir yedek dosyası değil',"Бұл сақтық көшірме файлы емес","Ин файли нусхаи эҳтиётӣ нест","Bu ehtiyat nüsxə faylı deyil","Bu ätiýaçlyk nusga faýly däl"],
+sampleWhere:['To remove them: Profile → Remove sample records.','Убрать их: Профиль → Удалить примеры.','Аларды өчүрүү: Профиль → Үлгүлөрдү өчүрүү.','Уларни ўчириш: Профил → Намуналарни ўчириш.','Kaldırmak için: Profil → Örnekleri sil.',"Оларды жою: Профиль → Үлгілерді жою.","Барои нест кардан: Профил → Нест кардани намунаҳо.","Silmək üçün: Profil → Nümunələri sil.","Aýyrmak üçin: Profil → Nusgalary aýyr."],
+removeSample:['Remove sample records','Удалить примеры','Үлгүлөрдү өчүрүү','Намуналарни ўчириш','Örnekleri sil',"Үлгілерді жою","Нест кардани намунаҳо","Nümunələri sil","Nusgalary aýyr"],
+noSample:['No sample records left','Примеров больше нет','Үлгү жазуулар калган жок','Намуна ёзувлар қолмади','Örnek kayıt kalmadı',"Үлгі жазбалар қалмады","Сабтҳои намунавӣ намонданд","Nümunə yazı qalmadı","Nusga ýazgy galmady"],
+sampleRemoved:['Sample records removed. Your own records are untouched.','Примеры удалены. Ваши записи не тронуты.','Үлгүлөр өчүрүлдү. Сиздин жазууларыңыз сакталды.','Намуналар ўчирилди. Ўз ёзувларингиз сақланди.','Örnekler silindi. Kendi kayıtlarınıza dokunulmadı.',"Үлгілер жойылды. Өз жазбаларыңыз сақталды.","Намунаҳо нест шуданд. Сабтҳои шумо дахлнопазиранд.","Nümunələr silindi. Öz yazılarınız toxunulmadı.","Nusgalar aýryldy. Öz ýazgylaryňyz galdy."],
+confirmMe:["Confirm it's you","Подтвердите, что это вы",'Бул сиз экениңизди ырастаңыз','Бу сиз эканингизни тасдиқланг','Siz olduğunuzu onaylayın',"Бұл сіз екеніңізді растаңыз","Тасдиқ кунед, ки ин шумоед","Bunun siz olduğunuzu təsdiqləyin","Bu siziň bolsaňyz tassyklaň"],
+typeWord:['To confirm, type','Для подтверждения введите','Ырастоо үчүн жазыңыз','Тасдиқлаш учун ёзинг','Onaylamak için yazın',"Растау үшін жазыңыз","Барои тасдиқ нависед","Təsdiq üçün yazın","Tassyklamak üçin ýazyň"],
+eraseWord:['DELETE','УДАЛИТЬ','ӨЧҮРҮҮ','ЎЧИРИШ','SİL',"ЖОЮ","НЕСТ","SİL","POZ"],
+pinAdvice:['Tip: set a PIN in Security, then fingerprint or Face ID can protect this.','Совет: задайте PIN в разделе «Безопасность» — тогда это будет защищено отпечатком или Face ID.','Кеңеш: «Коопсуздукта» PIN коюңуз — анда бул манжа изи же Face ID менен корголот.','Маслаҳат: «Хавфсизлик»да PIN қўйинг — шунда бу бармоқ изи ёки Face ID билан ҳимояланади.','İpucu: Güvenlik bölümünde PIN belirleyin; böylece parmak izi veya Face ID ile korunur.',"Кеңес: «Қауіпсіздік» бөлімінде PIN қойыңыз — сонда бұл саусақ ізімен не Face ID-мен қорғалады.","Маслиҳат: дар «Бехатарӣ» PIN гузоред — он гоҳ ин бо изи ангушт ё Face ID ҳифз мешавад.","Məsləhət: «Təhlükəsizlik» bölməsində PIN qoyun — onda bu barmaq izi və ya Face ID ilə qorunacaq.","Maslahat: «Howpsuzlyk» bölüminde PIN goýuň — şonda bu barmak yzy ýa-da Face ID bilen goralar."],
+confirm:['Confirm','Подтвердить','Ырастоо','Тасдиқлаш','Onayla',"Растау","Тасдиқ","Təsdiqlə","Tassykla"],
+authFail:['Not confirmed. Nothing was deleted.','Не подтверждено. Ничего не удалено.','Ырасталган жок. Эч нерсе өчүрүлгөн жок.','Тасдиқланмади. Ҳеч нарса ўчирилмади.','Onaylanmadı. Hiçbir şey silinmedi.',"Расталмады. Ештеңе жойылған жоқ.","Тасдиқ нашуд. Ҳеҷ чиз нест нашуд.","Təsdiqlənmədi. Heç nə silinmədi.","Tassyklanmady. Hiç zat pozulmady."],
+eraseWarn:['Every business, customer, record, photo and voice note will be erased from this phone. This cannot be undone. Save a backup first if you may need it.','Все бизнесы, клиенты, записи, фото и голосовые будут стёрты с этого телефона. Отменить нельзя. Если данные могут понадобиться — сначала сохраните копию.','Бардык бизнес, кардарлар, жазуулар, сүрөттөр жана үн жазуулары бул телефондон өчүрүлөт. Кайтаруу мүмкүн эмес. Керек болушу мүмкүн болсо, адегенде көчүрмө сактаңыз.','Барча бизнес, мижозлар, ёзувлар, расм ва овозли хабарлар бу телефондан ўчирилади. Қайтариб бўлмайди. Керак бўлиши мумкин бўлса, аввал нусха сақланг.','Tüm işletmeler, müşteriler, kayıtlar, fotoğraflar ve sesli notlar bu telefondan silinecek. Geri alınamaz. Gerekebilirse önce yedek alın.',"Барлық бизнес, клиенттер, жазбалар, фото мен дауыс жазбалары осы телефоннан жойылады. Қайтару мүмкін емес. Керек болуы мүмкін болса, алдымен көшірме сақтаңыз.","Ҳамаи тиҷоратҳо, мизоҷон, сабтҳо, суратҳо ва овозҳо аз ин телефон нест мешаванд. Баргардондан мумкин нест. Агар лозим шавад, аввал нусха нигоҳ доред.","Bütün bizneslər, müştərilər, yazılar, şəkillər və səsli qeydlər bu telefondan silinəcək. Geri qaytarmaq olmaz. Lazım ola bilərsə, əvvəlcə ehtiyat nüsxə saxlayın.","Ähli işler, müşderiler, ýazgylar, suratlar we ses ýazgylary bu telefondan pozular. Yzyna gaýtaryp bolmaz. Gerek bolup biljek bolsa, ilki ätiýaçlyk nusga saklaň."],
+saveBackupFirst:['Save a backup first','Сначала сохранить копию','Адегенде көчүрмө сактоо','Аввал нусха сақлаш','Önce yedek al',"Алдымен көшірме сақтау","Аввал нусха нигоҳ доштан","Əvvəlcə ehtiyat nüsxə","Ilki ätiýaçlyk nusga"],
+erased:['All data erased','Все данные стёрты','Бардык маалымат өчүрүлдү','Барча маълумот ўчирилди','Tüm veriler silindi',"Барлық деректер жойылды","Ҳамаи маълумот нест шуд","Bütün məlumatlar silindi","Ähli maglumat pozuldy"],
+report:['Report','Отчёт','Отчет','Ҳисобот','Rapor',"Есеп","Ҳисобот","Hesabat","Hasabat"],
+reportPdf:['PDF report','Отчёт PDF','PDF отчет','PDF ҳисобот','PDF rapor',"PDF есеп","Ҳисоботи PDF","PDF hesabat","PDF hasabat"],
+makeReport:['Make report','Сформировать','Түзүү','Тузиш','Oluştur',"Жасау","Сохтан","Hazırla","Taýýarla"],
+lastmonth:['Last month','Прошлый месяц','Өткөн ай','Ўтган ой','Geçen ay',"Өткен ай","Моҳи гузашта","Keçən ay","Geçen aý"],
+madeIn:['Made in Esep','Сделано в Esep','Esep менен түзүлдү','Esep да тузилди','Esep ile hazırlandı',"Esep-те жасалды","Дар Esep сохта шуд","Esep-də hazırlanıb","Esep-de taýýarlandy"],
+pageN:['Page','Стр.','Бет','Бет','Sayfa',"Бет","Саҳ.","Səh.","Sah."],
+pagesW:['pages','стр.','бет','бет','sayfa',"бет","саҳ.","səh.","sah."],
+saveFile:['Save','Сохранить','Сактоо','Сақлаш','Kaydet',"Сақтау","Нигоҳ доштан","Saxla","Sakla"],
+making:['Preparing the report…','Готовим отчёт…','Отчет даярдалууда…','Ҳисобот тайёрланмоқда…','Rapor hazırlanıyor…',"Есеп дайындалуда…","Ҳисобот омода мешавад…","Hesabat hazırlanır…","Hasabat taýýarlanýar…"],
+repFail:["Couldn't make the report","Не удалось сделать отчёт","Отчет түзүлгөн жок","Ҳисобот тузилмади","Rapor oluşturulamadı","Есеп жасалмады","Ҳисобот сохта нашуд","Hesabat hazırlanmadı","Hasabat taýýarlanmady"],
+repCustomers:['Customer report','Отчёт по клиентам','Кардарлар боюнча отчет','Мижозлар бўйича ҳисобот','Müşteri raporu',"Клиенттер бойынша есеп","Ҳисобот аз рӯи мизоҷон","Müştərilər üzrə hesabat","Müşderiler boýunça hasabat"],
+asOf:['As of','На дату','Датасына','Санага','Tarih itibarıyla',"Күнге","Ба санаи","Tarixə","Senesine"],
+colName:['Name','Имя','Аты','Исм','Ad',"Аты","Ном","Ad","Ady"],
+lastTx:['Last transaction','Посл. операция','Акыркы иш','Охирги амал','Son işlem',"Соңғы операция","Амали охирин","Son əməliyyat","Soňky amal"],
+repStatement:['Statement','Выписка','Көчүрмө','Кўчирма','Hesap özeti',"Үзінді","Иқтибос","Çıxarış","Göçürme"],
+opening:['Opening balance','Начальный остаток','Баштапкы калдык','Бошланғич қолдиқ','Açılış bakiyesi',"Бастапқы қалдық","Бақияи аввал","İlkin qalıq","Başlangyç galyndy"],
+closing:['Totals and balance','Итого и остаток','Жыйынтык жана калдык','Жами ва қолдиқ','Toplam ve bakiye',"Жиыны және қалдық","Ҷамъ ва бақия","Cəmi və qalıq","Jemi we galyndy"],
+balNote:['Balance: a plus amount means the customer owes you; minus means you owe the customer.','Остаток: плюс — клиент должен вам, минус — вы должны клиенту.','Калдык: плюс — кардар сизге карыз, минус — сиз кардарга карызсыз.','Қолдиқ: плюс — мижоз сизга қарздор, минус — сиз мижозга қарздорсиз.','Bakiye: artı, müşterinin size borcu; eksi, sizin müşteriye borcunuz.',"Қалдық: плюс — клиент сізге қарыз, минус — сіз клиентке қарызсыз.","Бақия: мусбат — мизоҷ ба шумо қарздор, манфӣ — шумо ба мизоҷ қарздоред.","Qalıq: müsbət — müştəri sizə borcludur, mənfi — siz müştəriyə borclusunuz.","Galyndy: plýus — müşderi size bergili, minus — siz müşderä bergili."],
+repDebts:['Debt report','Отчёт по долгам','Карыздар боюнча отчет','Қарзлар бўйича ҳисобот','Borç raporu',"Қарыздар бойынша есеп","Ҳисобот аз рӯи қарзҳо","Borclar üzrə hesabat","Bergiler boýunça hasabat"],
+expected:['Expected','Ожидается','Күтүлөт','Кутилмоқда','Beklenen',"Күтілуде","Интизор","Gözlənilir","Garaşylýar"],
+status:['Status','Статус','Абалы','Ҳолати','Durum',"Күйі","Ҳолат","Status","Ýagdaýy"],
+repCash:['Cashbook report','Отчёт по кассе','Касса боюнча отчет','Касса бўйича ҳисобот','Kasa raporu',"Касса бойынша есеп","Ҳисоботи касса","Kassa hesabatı","Kassa hasabaty"],
+byMethod:['Cash and online','Наличные и онлайн','Накталай жана онлайн','Нақд ва онлайн','Nakit ve online',"Қолма-қол және онлайн","Нақд ва онлайн","Nağd və onlayn","Nagt we onlaýn"],
+repStock:['Stock report','Отчёт по товарам','Товарлар боюнча отчет','Товарлар бўйича ҳисобот','Stok raporu',"Тауарлар бойынша есеп","Ҳисобот аз рӯи молҳо","Mallar üzrə hesabat","Harytlar boýunça hasabat"],
+repSummary:['Business report','Отчёт по бизнесу','Бизнес боюнча отчет','Бизнес бўйича ҳисобот','İşletme raporu',"Бизнес бойынша есеп","Ҳисоботи тиҷорат","Biznes hesabatı","Iş boýunça hasabat"],
+overview:['Overview','Общая картина','Жалпы көрүнүш','Умумий ҳолат','Genel bakış',"Жалпы көрініс","Манзараи умумӣ","Ümumi baxış","Umumy syn"],
+rates:['Exchange rates','Курсы валют','Валюта курстары','Валюта курслари','Döviz kurları',"Валюта бағамдары","Қурби асъор","Valyuta məzənnələri","Walýuta hümmetleri"],
+ratesNbkr:['Official rates of the National Bank of the Kyrgyz Republic','Официальные курсы Национального банка Кыргызской Республики','Кыргыз Республикасынын Улуттук банкынын расмий курстары','Қирғиз Республикаси Миллий банкининг расмий курслари','Kırgız Cumhuriyeti Ulusal Bankası resmi kurları',"Қырғыз Республикасы Ұлттық банкінің ресми бағамдары","Қурбҳои расмии Бонки миллии Ҷумҳурии Қирғизистон","Qırğız Respublikası Milli Bankının rəsmi məzənnələri","Gyrgyz Respublikasynyň Milli bankynyň resmi hümmetleri"],
+ratesFor:['Rates for','Курсы на','Курстар','Курслар санаси','Kur tarihi',"Бағамдар күні","Қурб ба санаи","Məzənnə tarixi","Hümmet senesi"],
+updatedAt:['Updated','Обновлено','Жаңыланды','Янгиланди','Güncellendi',"Жаңартылды","Нав шуд","Yeniləndi","Täzelendi"],
+refresh:['Refresh','Обновить','Жаңылоо','Янгилаш','Yenile',"Жаңарту","Нав кардан","Yenilə","Täzele"],
+converter:['Converter','Конвертер','Конвертер','Конвертер','Çevirici',"Конвертер","Конвертер","Çevirici","Öwüriji"],
+offlineRates:['No internet: showing the last saved rates','Нет интернета: показаны последние сохранённые курсы','Интернет жок: акыркы сакталган курстар','Интернет йўқ: охирги сақланган курслар','İnternet yok: son kaydedilen kurlar',"Интернет жоқ: соңғы сақталған бағамдар","Интернет нест: қурбҳои охирини нигоҳдошта","İnternet yoxdur: son saxlanmış məzənnələr","Internet ýok: soňky saklanan hümmetler"],
+noRates:["Couldn't load the rates. Check the internet and tap refresh.","Не удалось загрузить курсы. Проверьте интернет и нажмите «Обновить».","Курстар жүктөлгөн жок. Интернетти текшерип, «Жаңылоону» басыңыз.","Курслар юкланмади. Интернетни текширинг ва «Янгилаш»ни босинг.","Kurlar yüklenemedi. İnterneti kontrol edip yenileyin.","Бағамдар жүктелмеді. Интернетті тексеріп, «Жаңартуды» басыңыз.","Қурбҳо бор нашуданд. Интернетро санҷед ва «Нав кардан»-ро пахш кунед.","Məzənnələr yüklənmədi. İnterneti yoxlayıb yeniləyin.","Hümmetler ýüklenmedi. Interneti barlaň we täzeläň."],
+otherCur:['Other currencies','Другие валюты','Башка валюталар','Бошқа валюталар','Diğer para birimleri',"Басқа валюталар","Асъорҳои дигар","Digər valyutalar","Beýleki walýutalar"],
+ratesSrc:['Source: nbkr.kg. Dollar, euro, yuan, tenge and rouble rates change every working day; the others once a week. For reference only.','Источник: nbkr.kg. Курсы доллара, евро, юаня, тенге и рубля меняются каждый рабочий день, остальные — раз в неделю. Только для справки.','Булак: nbkr.kg. Доллар, евро, юань, теңге жана рублдин курсу ар бир жумушчу күнү, калгандары жумасына бир жолу өзгөрөт. Маалымат үчүн гана.','Манба: nbkr.kg. Доллар, евро, юань, тенге ва рубль курси ҳар иш куни, қолганлари ҳафтада бир марта ўзгаради. Фақат маълумот учун.','Kaynak: nbkr.kg. Dolar, euro, yuan, tenge ve ruble kurları her iş günü, diğerleri haftada bir değişir. Yalnızca bilgi amaçlıdır.',"Дереккөз: nbkr.kg. Доллар, еуро, юань, теңге және рубль бағамы әр жұмыс күні, қалғандары аптасына бір рет өзгереді. Тек анықтама үшін.","Манбаъ: nbkr.kg. Қурби доллар, евро, юан, танга ва рубл ҳар рӯзи корӣ, дигарон ҳафтае як бор иваз мешаванд. Танҳо барои маълумот.","Mənbə: nbkr.kg. Dollar, avro, yuan, tenge və rubl məzənnəsi hər iş günü, digərləri həftədə bir dəfə dəyişir. Yalnız məlumat üçündür.","Çeşme: nbkr.kg. Dollar, ýewro, ýuan, teňňe we rubl hümmeti her iş güni, beýlekiler hepdede bir gezek üýtgeýär. Diňe maglumat üçin."],
+daily:['daily','ежедневно','күн сайын','ҳар куни','günlük',"күн сайын","ҳаррӯза","gündəlik","her gün"],
+weekly:['weekly','еженедельно','жума сайын','ҳар ҳафта','haftalık',"апта сайын","ҳарҳафтаина","həftəlik","her hepde"],
+perOne:['For 1 unit','За 1 единицу','1 бирдик үчүн','1 бирлик учун','1 birim için',"1 бірлік үшін","Барои 1 воҳид","1 vahid üçün","1 birlik üçin"],
+loading:['Loading…','Загрузка…','Жүктөлүүдө…','Юкланмоқда…','Yükleniyor…',"Жүктелуде…","Бор мешавад…","Yüklənir…","Ýüklenýär…"],
 sample:['These are sample records so you can try the app.','Это примерные записи, чтобы попробовать приложение.','Бул тиркемени сынап көрүү үчүн үлгү жазуулар.','Бу иловани синаб кўриш учун намуна ёзувлар.','Uygulamayı denemeniz için örnek kayıtlar.',"Бұл қолданбаны сынап көру үшін үлгі жазбалар.","Инҳо сабтҳои намунавӣ барои санҷидани барнома мебошанд.","Bunlar tətbiqi sınamaq üçün nümunə yazılardır.","Bular programmany synap görmek üçin nusga ýazgylar."],
 startFresh:['Clear and start','Очистить и начать','Тазалап баштоо','Тозалаб бошлаш','Temizle ve başla',"Тазалап бастау","Тоза карда оғоз кардан","Təmizləyib başla","Arassalap başla"],
 clearAll:['Erase all data','Стереть все данные','Бардык маалыматты өчүрүү','Барча маълумотларни ўчириш','Tüm verileri sil',"Барлық деректерді жою","Нест кардани ҳамаи маълумот","Bütün məlumatları sil","Ähli maglumatlary poz"],
@@ -740,7 +819,7 @@ const I={
  photo:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
  voice:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',gallery:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
  clip:'<path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
- sms:'<path d="M4 5h16v11H9l-5 4z"/>',finger:'<path d="M12 11v4c0 2-.6 3.6-1.6 5M8.2 9.2A4 4 0 0 1 16 11v2.5c0 2.5-.6 4.6-1.7 6.5M5.3 7.6A8 8 0 0 1 19.6 9M4.5 12.5a8 8 0 0 0 0 0V12a7.5 7.5 0 0 1 .4-2.4M8 12v2c0 2.3-.8 4.3-2.2 5.8M19.8 13.5c0 1.9-.3 3.6-.9 5.2"/>',sort:'<path d="M7 4v16M3 16l4 4 4-4M14 6h7M14 11h5M14 16h3"/>'};
+ sms:'<path d="M4 5h16v11H9l-5 4z"/>',doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',coins:'<circle cx="9" cy="9" r="6"/><path d="M15.5 9.3A6 6 0 1 1 9.3 15.5"/><path d="M9 6.5v5M7 8h3.2a1.2 1.2 0 0 1 0 2.4H7"/>',finger:'<path d="M12 11v4c0 2-.6 3.6-1.6 5M8.2 9.2A4 4 0 0 1 16 11v2.5c0 2.5-.6 4.6-1.7 6.5M5.3 7.6A8 8 0 0 1 19.6 9M4.5 12.5a8 8 0 0 0 0 0V12a7.5 7.5 0 0 1 .4-2.4M8 12v2c0 2.3-.8 4.3-2.2 5.8M19.8 13.5c0 1.9-.3 3.6-.9 5.2"/>',sort:'<path d="M7 4v16M3 16l4 4 4-4M14 6h7M14 11h5M14 16h3"/>'};
 const ic=(n,s=24,w=1.9)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 /* tab icons: outline when idle, filled when active (Instagram style) */
 const TABI={
@@ -819,7 +898,7 @@ const LS='esep-book-v1';let docRef=null,saveT=null,writing=false,pending=false,s
 const DEF_SET=()=>({media:'reduced',theme:'auto'});const DEF_REM=()=>({auto:false,time:'10:00',every:3,channel:'whatsapp',autoSms:false});
 function newBiz(name,type='grocery',currency='KGS'){return{id:uid(),name,type,currency,address:'',customers:[],entries:[],cash:[],products:[],moves:[]}}
 function seed(){
- const b=newBiz('Айгүл дүкөнү');const c=(n,p,a,d,extra)=>{const x={id:uid(),name:n,phone:p,address:a,created:ago(d),...extra};b.customers.push(x);return x.id};
+ const b=newBiz('Айгүл дүкөнү');const c=(n,p,a,d,extra)=>{const x={id:uid(),name:n,phone:p,address:a,created:ago(d),demo:1,...extra};b.customers.push(x);return x.id};
  const e=(cid,kind,amt,d,note,due,unit,item)=>b.entries.push({id:uid(),cid,kind,amt,unit:unit||'KGS',item:item||'',date:ago(d),due:due||'',note:note||'',media:[],ts:Date.now()-d*864e5});
  const k1=c('Бакыт Асанов','+996 555 123 456','Ак-Өргө, 12',40,{collect:ago(2)}),k2=c('Нургүл Токтосунова','+996 700 445 210','',25,{collect:today()}),k3=c('Эрлан (поставщик)','+996 777 908 311','Дордой базар',30,{payDate:addDays(today(),5)}),k4=c('Айбек','+996 552 330 118','',12),k5=c('Жыпар (зергер)','+996 709 112 233','',20,{collect:addDays(today(),9)}),k6=c('Курманбек (курулуш)','+996 550 771 902','',9);
  e(k1,'gave',1850,20,'Нан, сүт, шекер');e(k1,'got',1000,9,'');e(k1,'gave',640,6,'Чай, май');
@@ -828,10 +907,10 @@ function seed(){
  e(k4,'gave',780,8,'');e(k4,'got',780,3,'');
  e(k5,'gave',5,11,'Шакек үчүн','','g','алтын');e(k5,'gave',200,11,'Иштетүү акысы','','USD');
  e(k6,'gave',12,6,'Цемент','','pack','цемент');e(k6,'gave',35,6,'Кабель','','m','кабель 2.5');e(k6,'got',4,2,'Кайтарды','','pack','цемент');
- const ca=(kind,amt,d,method,note)=>b.cash.push({id:uid(),kind,amt,unit:'KGS',date:ago(d),method,note,media:[],ts:Date.now()-d*864e5});
+ const ca=(kind,amt,d,method,note)=>b.cash.push({id:uid(),kind,amt,unit:'KGS',date:ago(d),method,note,media:[],demo:1,ts:Date.now()-d*864e5});
  [[0,4200,'cash'],[0,1650,'online'],[1,5100,'cash'],[2,3800,'cash'],[2,900,'online'],[3,4600,'cash'],[5,3950,'cash'],[6,2700,'online']].forEach(([d,a,m])=>ca('in',a,d,m,'Күнүмдүк сатуу'));
  ca('out',1500,1,'cash','Ижара (бөлүгү)');ca('out',600,3,'online','Электр');ca('out',2300,5,'cash','Нан цехи');
- const p=(name,unit,sale,cost,low,q,d)=>{const x={id:uid(),name,unit,sale,cost,low,created:ago(d),media:[]};b.products.push(x);b.moves.push({id:uid(),pid:x.id,kind:'in',qty:q,price:cost,cost,date:ago(d),media:[],ts:Date.now()-d*864e5});return x};
+ const p=(name,unit,sale,cost,low,q,d)=>{const x={id:uid(),name,unit,sale,cost,low,created:ago(d),media:[],demo:1};b.products.push(x);b.moves.push({id:uid(),pid:x.id,kind:'in',qty:q,price:cost,cost,date:ago(d),media:[],ts:Date.now()-d*864e5});return x};
  const pr=[p('Нан','pcs',30,22,10,80,7),p('Сүт 1 л','pcs',85,70,6,40,7),p('Шекер','kg',95,80,5,50,7),p('Кара чай','pack',180,140,4,12,7)];
  const sell=(x,q,d)=>b.moves.push({id:uid(),pid:x.id,kind:'out',qty:q,price:x.sale,cost:x.cost,date:ago(d),media:[],ts:Date.now()-d*864e5});
  sell(pr[0],22,4);sell(pr[0],25,1);sell(pr[0],18,0);sell(pr[1],14,3);sell(pr[1],12,0);sell(pr[2],9,2);sell(pr[3],9,1);
@@ -1029,11 +1108,11 @@ function drawTabs(){$('#tabsIn').innerHTML=TABS.map(k=>`<button data-tab="${k}" 
 const bar=(title,closeX,end='')=>`<header class="bar"><button class="bk" data-act="back" aria-label="${t('back')}">${closeX?ic('close',26):ic('back',24)+'<span>'+t('back')+'</span>'}</button><b>${title||''}</b><span class="end">${end}</span></header>`;
 const rootHead=(title,top='')=>`<div class="rh">${top}<h1>${title}</h1></div>`;
 const bizChip=()=>`<button class="bizchip" data-act="bizSwitch">${ic('store',18)}<span>${esc(B().name)}</span>${ic('down',16)}</button>`;
-const sampleNote=()=>S.sample?`<p class="note">${t('sample')} <button class="link" data-act="fresh">${t('startFresh')}</button></p>`:(HOSTED&&(!S.lastBackup||dayDiff(S.lastBackup,today())>=7)?`<p class="note">${t('backupDue')} <button class="link" data-act="backupNow">${t('backupNow')}</button></p>`:'');
+const sampleNote=()=>S.sample&&(sampleCount()||((S.sample=false),0))?`<p class="note">${t('sample')} ${t('sampleWhere')}</p>`:(HOSTED&&(!S.lastBackup||dayDiff(S.lastBackup,today())>=7)?`<p class="note">${t('backupDue')} <button class="link" data-act="backupNow">${t('backupNow')}</button></p>`:'');
 
 /* ---------- customers ---------- */
 SCR.customers=()=>{const gt=totals('get'),gv=totals('give');return{
- html:rootHead(t('customers'),bizChip())+`<div class="sum"><div class="a"><span>${t('youWillGet')}</span><b class="num pos${Object.keys(gt).length>1?' many':''}">${msum(gt)}</b></div><div class="b"><span>${t('youWillGive')}</span><b class="num neg${Object.keys(gv).length>1?' many':''}">${msum(gv)}</b></div></div>${sampleNote()}
+ html:rootHead(t('customers'),`<div class="toprow">${bizChip()}${repBtn('customers')}</div>`)+`<div class="sum"><div class="a"><span>${t('youWillGet')}</span><b class="num pos${Object.keys(gt).length>1?' many':''}">${msum(gt)}</b></div><div class="b"><span>${t('youWillGive')}</span><b class="num neg${Object.keys(gv).length>1?' many':''}">${msum(gv)}</b></div></div>${sampleNote()}
  <div class="srch">${ic('search',20)}<input id="q" type="search" placeholder="${t('searchAll')}" value="${esc(UI.q)}"><button class="ib" data-act="sortC" aria-label="${t('sortBy')}">${ic('sort',22)}</button></div>
  <div class="chips">${[['all','fAll'],['get','fGet'],['give','fGive'],['settled','fSettled']].map(o=>`<button class="chip${UI.filter===o[0]?' on':''}" data-act="filter" data-v="${o[0]}">${t(o[1])}</button>`).join('')}</div><div id="clist"></div>`,
  foot:'',after:el=>{el.insertAdjacentHTML('beforeend',`<button class="fab" data-act="addCustomer">${ic('addp',22,2)} ${t('addCustomer')}</button>`);el.querySelector('#q').addEventListener('input',e=>{UI.q=e.target.value;cList()});cList()}}};
@@ -1066,7 +1145,7 @@ SCR.customer=(p,s)=>{
  return{bar:bar('',false,`<button class="ib" data-act="editCustomer" data-id="${c.id}" aria-label="${t('edit')}">${ic('edit',22)}</button>`),
  html:`<div class="pf">${avatar(c)}<b>${esc(c.name)}</b><small>${esc(c.phone||'')}${c.address?' · '+esc(c.address):''}</small></div>
  <div class="balc"><span>${!vs.length?t('settledUp'):vs.every(v=>v>0)?t('owesYou'):vs.every(v=>v<0)?t('youOwe'):t('balance')}</span><b class="num">${lines(m)}</b></div>
- <div class="acts4"><button data-act="remind" data-id="${c.id}"><i>${ic('bell',22)}</i>${t('remind')}</button><button data-act="dateOne" data-id="${c.id}" data-s="${vs.some(v=>v<0)&&!vs.some(v=>v>0)?'give':'get'}"><i>${ic('cal',22)}</i>${t('setDate')}</button><button data-act="custCsv" data-id="${c.id}"><i>${ic('dl',22)}</i>${t('downloadHistory')}</button><button data-act="custShare" data-id="${c.id}"><i>${ic('share',22)}</i>${t('share').replace('…','')}</button></div>
+ <div class="acts4"><button data-act="remind" data-id="${c.id}"><i>${ic('bell',22)}</i>${t('remind')}</button><button data-act="dateOne" data-id="${c.id}" data-s="${vs.some(v=>v<0)&&!vs.some(v=>v>0)?'give':'get'}"><i>${ic('cal',22)}</i>${t('setDate')}</button><button data-act="repCust" data-id="${c.id}"><i>${ic('doc',22)}</i>${t('report')}</button><button data-act="custShare" data-id="${c.id}"><i>${ic('share',22)}</i>${t('share').replace('…','')}</button></div>
  <div class="srch">${ic('search',20)}<input id="hq" type="search" placeholder="${t('searchHistory')}" value="${esc(H.q)}"><button class="ib${fOn?' on':''}" data-act="histFilter" aria-label="${t('filters')}">${ic('filter',22)}</button></div>
  <div id="hlist">${histList(rows,tg,tt,all.length)}</div>`,
  foot:`<button class="btn red" data-act="addEntry" data-v="gave" data-id="${c.id}">${t('iGave')}</button><button class="btn" data-act="addEntry" data-v="got" data-id="${c.id}">${t('iGot')}</button>`,
@@ -1150,7 +1229,7 @@ SCR.debts=()=>{
  let l=all.filter(x=>bucket(x.d)===UI.dtab);l.sort(UI.dsort==='amount'?(a,z)=>z.v-a.v:UI.dsort==='low'?(a,z)=>a.v-z.v:(a,z)=>a.first.localeCompare(z.first));
  for(const id of [...UI.sel])if(!l.find(x=>x.c.id===id))UI.sel.delete(id);
  const due=s==='get'?dueReminders():[];
- return{html:rootHead(t('debts'),`<div style="display:flex;justify-content:space-between;align-items:center">${bizChip()}${s==='get'?`<button class="bell" data-act="remindAll" aria-label="${t('remindAll')}">${ic('bell',24,2)}${due.length?`<i>${due.length>99?'99+':due.length}</i>`:''}</button>`:''}</div>`)+`<div style="padding:14px 0 0">${seg('dside',[['get',t('owedToMe')],['give',t('iOwe')]],s)}</div>
+ return{html:rootHead(t('debts'),`<div class="toprow">${bizChip()}<span style="display:flex;gap:10px;align-items:center">${repBtn('debts')}${s==='get'?`<button class="bell" data-act="remindAll" aria-label="${t('remindAll')}">${ic('bell',24,2)}${due.length?`<i>${due.length>99?'99+':due.length}</i>`:''}</button>`:''}</span></div>`)+`<div style="padding:14px 0 0">${seg('dside',[['get',t('owedToMe')],['give',t('iOwe')]],s)}</div>
  <div class="sum"><div class="${s==='get'?'a':'b'}"><span>${s==='get'?t('toCollect'):t('toPay')}</span><b class="num ${s==='get'?'pos':'neg'}${Object.keys(T).length>1?' many':''}">${msum(T)}</b></div><div class="b"><span>${t('overdue')}</span><b class="num neg${Object.keys(late).length>1?' many':''}">${msum(late)}</b></div></div>`+
  (due.length?`<div class="alert"><h3>${t('remindToday')} (${due.length})</h3></div>${due.slice(0,5).map(c=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;margin:0 20px 8px"><b>${esc(c.name)}</b><b class="pos num">${msum(side(balMap(c.id),'get'))}</b></div>${sendRow(c)}</div>`).join('')}`:'')+
  `<div class="chips" style="margin-top:6px">${[['late','overdue'],['today','today'],['soon','upcoming'],['none','noDate']].map(o=>`<button class="chip${UI.dtab===o[0]?' on':''}" data-act="dtab" data-v="${o[0]}">${t(o[1])} <i>${cnt[o[0]]}</i></button>`).join('')}</div>
@@ -1189,7 +1268,7 @@ SCR.cashbook=()=>{
  const by=(arr,f)=>{const r={};arr.forEach(x=>{const k=x.unit||b.currency;r[k]=(r[k]||0)+f(x)});for(const k in r)if(!r[k])delete r[k];return r};
  const inc=by(l.filter(x=>x.kind==='in'),x=>x.amt),exp=by(l.filter(x=>x.kind==='out'),x=>x.amt),drawer=by(b.cash.filter(x=>x.method==='cash'),x=>x.kind==='in'?x.amt:-x.amt),online=by(b.cash.filter(x=>x.method==='online'),x=>x.kind==='in'?x.amt:-x.amt),net=by(l,x=>x.kind==='in'?x.amt:-x.amt);
  const days={};l.forEach(x=>(days[x.date]=days[x.date]||[]).push(x));const keys=Object.keys(days).sort().reverse();
- return{html:rootHead(t('cashbook'),bizChip())+periodChips('period')+`<div class="balc" style="background:var(--gs)"><span>${t('periodBalance')}</span><b class="num">${msum(net)}</b></div>
+ return{html:rootHead(t('cashbook'),`<div class="toprow">${bizChip()}${repBtn('cashbook')}</div>`)+periodChips('period')+`<div class="balc" style="background:var(--gs)"><span>${t('periodBalance')}</span><b class="num">${msum(net)}</b></div>
  <div class="kv"><div><span>${t('income')}</span><b class="num pos">${msum(inc)}</b></div><div><span>${t('expense')}</span><b class="num neg">${msum(exp)}</b></div><div><span>${t('onHand')}</span><b class="num">${msum(drawer)}</b></div><div><span>${t('online')}</span><b class="num">${msum(online)}</b></div></div>${sampleNote()}`+
  (keys.length?keys.map(k=>{const d=days[k].sort((a,z)=>z.ts-a.ts);return `<div class="day"><span>${fdate(k)}</span><span class="num">${msum(by(d,x=>x.kind==='in'?x.amt:-x.amt)).replace(/<br>/g,' · ')}</span></div><div class="list">`+d.map(x=>`<button class="row" data-act="editCash" data-id="${x.id}"><span class="av sm ${x.kind==='out'?'out':''}">${x.kind==='in'?'+':'−'}</span><span class="mid"><b>${esc(x.note||(x.kind==='in'?t('income'):t('expense')))}${clipBadge(x)}</b><small>${x.method==='cash'?t('cash'):t('online')}${x.time?' · '+esc(x.time):''}</small></span><span class="amt num ${x.kind==='in'?'pos':'neg'}">${money(x.amt,x.unit)}</span></button>`).join('')+'</div>'}).join(''):`<div class="empty">${emptyPic}${t('noCash')}</div>`),
  foot:`<button class="btn red" data-act="addCash" data-v="out">− ${t('expense')}</button><button class="btn" data-act="addCash" data-v="in">+ ${t('income')}</button>`};
@@ -1214,7 +1293,7 @@ SCR.cash=(p,s)=>{
 const profitOf=m=>m.kind==='out'?m.qty*(m.price-(m.cost??0)):0;
 SCR.stock=()=>{
  const b=B(),val=sum(b.products,p=>Math.max(0,stockOf(p.id))*p.cost),pw=sum(b.moves.filter(m=>inP(m.date,'week')),profitOf),lowN=b.products.filter(p=>stockOf(p.id)<=p.low).length;
- return{html:rootHead(t('stock'),bizChip())+`<div class="kv"><div><span>${t('stockValue')}</span><b class="num">${money(val)}</b></div><div><span>${t('profitWeek')}</span><b class="num ${pw>=0?'pos':'neg'}">${money(pw)}</b></div></div>${sampleNote()}
+ return{html:rootHead(t('stock'),`<div class="toprow">${bizChip()}${repBtn('stock')}</div>`)+`<div class="kv"><div><span>${t('stockValue')}</span><b class="num">${money(val)}</b></div><div><span>${t('profitWeek')}</span><b class="num ${pw>=0?'pos':'neg'}">${money(pw)}</b></div></div>${sampleNote()}
  <div class="srch">${ic('search',20)}<input id="pq" type="search" placeholder="${t('searchShort')}" value="${esc(UI.pq)}"></div>
  ${seg('low',[['all',t('fAll')+' · '+b.products.length],['low',t('lowStock')+' · '+lowN]],UI.low?'low':'all')}<div id="plist"></div>`,
  after:el=>{el.insertAdjacentHTML('beforeend',`<button class="fab" data-act="addProduct">${ic('plus',22,2.2)} ${t('addProduct')}</button>`);el.querySelector('#pq').addEventListener('input',e=>{UI.pq=e.target.value;pList()});el.querySelectorAll('[name=low]').forEach(r=>r.addEventListener('change',()=>{UI.low=r.value==='low';pList()}));pList()}};
@@ -1284,18 +1363,18 @@ SCR.reports=()=>{
  const days=[...Array(n)].map((_,i)=>ago(n-1-i)),cc=b.cash.filter(x=>(x.unit||b.currency)===b.currency),pts=days.map(d=>[sum(cc.filter(x=>x.date===d&&x.kind==='in'),x=>x.amt),sum(cc.filter(x=>x.date===d&&x.kind==='out'),x=>x.amt)]),mx=Math.max(1,...pts.flat());
  const top=dItems('get').sort((a,z)=>z.v-a.v).slice(0,5),tv=top[0]?.v||1;
  const bs={};M.forEach(m=>{bs[m.pid]=(bs[m.pid]||0)+m.qty*m.price});const topP=Object.entries(bs).sort((a,z)=>z[1]-a[1]).slice(0,5),tp=topP[0]?.[1]||1;
- return{html:rootHead(t('reports'),bizChip())+periodChips('rperiod')+`<div class="balc" style="background:var(--gs)"><span>${t('net')}</span><b class="num ${inc-exp>=0?'pos':'neg'}">${money(inc-exp)}</b></div>
+ return{html:rootHead(t('reports'),`<div class="toprow">${bizChip()}${repBtn('reports')}</div>`)+periodChips('rperiod')+`<div class="balc" style="background:var(--gs)"><span>${t('net')}</span><b class="num ${inc-exp>=0?'pos':'neg'}">${money(inc-exp)}</b></div>
  <div class="kv"><div><span>${t('income')}</span><b class="num pos">${money(inc)}</b></div><div><span>${t('expense')}</span><b class="num neg">${money(exp)}</b></div><div><span>${t('debtsGiven')}</span><b class="num neg">${msum(given)}</b></div><div><span>${t('debtsBack')}</span><b class="num pos">${msum(back)}</b></div><div><span>${t('sales')}</span><b class="num">${money(sales)}</b></div><div><span>${t('profit')}</span><b class="num ${prof>=0?'pos':'neg'}">${money(prof)}</b></div></div>
  <div class="sec">${t('dailyCash')}</div><div class="bars" role="img" aria-label="${t('dailyCash')}">${pts.map((v,i)=>`<div title="${esc(fdate(days[i]))}"><i class="a" style="height:${v[0]/mx*100}%"></i><i class="b" style="height:${v[1]/mx*100}%"></i></div>`).join('')}</div><div class="axis"><span>${fdate(days[0])}</span><span><span class="pos">■</span> ${t('income')} <span class="neg">■</span> ${t('expense')}</span><span>${fdate(days[days.length-1])}</span></div>
  <div class="sec">${t('topDebtors')}</div><div class="list">${top.map(x=>`<button class="row" data-act="openCustomer" data-id="${x.c.id}">${avatar(x.c,'sm')}<span class="mid"><b>${esc(x.c.name)}</b><span class="meter"><i style="width:${Math.max(0,x.v)/tv*100}%"></i></span></span><span class="amt num pos">${msum(x.m)}</span></button>`).join('')||`<div class="empty">${t('noDebtors')}</div>`}</div>
  <div class="sec">${t('sales')}</div><div class="list">${topP.map(([pid,v])=>{const pr=b.products.find(x=>x.id===pid);return pr?`<button class="row" data-act="openProduct" data-id="${pid}"><span class="av sm">${initial(pr.name)}</span><span class="mid"><b>${esc(pr.name)}</b><span class="meter"><i style="width:${v/tp*100}%"></i></span></span><span class="amt num">${money(v)}</span></button>`:''}).join('')||`<div class="empty">${t('noSales')}</div>`}</div>
- <div style="margin:18px 20px"><button class="btn ghost" style="width:100%" data-act="reportCsv">${ic('dl',20)} ${t('downloadCsv')}</button></div>`};
+ <div class="kv" style="margin-top:18px"><button class="btn" data-act="rep" data-v="reports">${ic('doc',20)} ${t('reportPdf')}</button><button class="btn ghost" data-act="reportCsv">${ic('dl',20)} CSV</button></div>`};
 };
 
 /* ---------- profile & settings ---------- */
 const mrow=(icon,label,act,extra='')=>`<button class="mrow" data-act="${act}">${ic(icon,26,1.7).replace('<svg','<svg class="lead"')}<span>${label}${extra?`<br><small>${extra}</small>`:''}</span>${ic('chev',22)}</button>`;
 SCR.profile=()=>{const b=B();return{html:rootHead(t('profile'))+`<div class="pf"><span class="av">${ic('store',36,1.6)}</span><b>${esc(b.name)}</b><small>${esc((CATS.find(c=>c[0]===b.type)||CATS[CATS.length-1])[LI[S.lang]])} · ${esc(b.currency)}</small></div>
- <div class="list">${mrow('store',t('editBusiness'),'go:setBiz')}${mrow('layers',t('businesses'),'go:bizList',S.biz.length+'')}${mrow('globe',t('language'),'go:setLang',LANGS.find(l=>l[0]===S.lang)[1])}${mrow('bell',t('reminders'),'go:setRem',S.rem.auto?t('autoRemind'):'')}${mrow('moon',t('themeT'),'go:setTheme',t('th_'+(S.set.theme||'auto')))}${mrow('media',t('mediaQuality'),'go:setMedia',S.set.media==='original'?t('mOriginal'):t('mReduced'))}${mrow('lock',t('security'),'go:setPin',S.pin?t('pinOn'):t('pinOff'))}${mrow('sync',t('sync'),'go:setSync')}${mrow('info',t('about'),'go:about')}${mrow('trash',t('clearAll'),'clearAll')}</div>`}};
+ <div class="list">${mrow('coins',t('rates'),'go:rates',rateHint())}${mrow('store',t('editBusiness'),'go:setBiz')}${mrow('layers',t('businesses'),'go:bizList',S.biz.length+'')}${mrow('globe',t('language'),'go:setLang',LANGS.find(l=>l[0]===S.lang)[1])}${mrow('bell',t('reminders'),'go:setRem',S.rem.auto?t('autoRemind'):'')}${mrow('moon',t('themeT'),'go:setTheme',t('th_'+(S.set.theme||'auto')))}${mrow('media',t('mediaQuality'),'go:setMedia',S.set.media==='original'?t('mOriginal'):t('mReduced'))}${mrow('lock',t('security'),'go:setPin',S.pin?t('pinOn'):t('pinOff'))}${mrow('sync',t('sync'),'go:setSync')}${mrow('info',t('about'),'go:about')}${S.sample&&sampleCount()?mrow('layers',t('removeSample'),'rmSample'):''}${mrow('trash',t('clearAll'),'clearAll')}</div>`}};
 SCR.setBiz=()=>{const b=B();return{bar:bar(t('editBusiness')),html:`<form id="F" novalidate><div class="h2">${t('editBusiness')}</div>${fInp('name',t('businessName'),b.name,'text','required')}${fSel('type',t('businessType'),CATS.map(c=>[c[0],lt(c[LI[S.lang]]??c[1])]),b.type)}${fSel('currency',t('currency'),CURS.map(c=>[c[0],lt(c[3][lix()]??c[3][0])+' · '+c[1]]),b.currency)}${fInp('address',t('address'),b.address||'')}
  ${S.biz.length>1?`<p class="note"><button type="button" class="link" data-act="delBiz" style="color:var(--r)">${t('deleteBusiness')}</button></p>`:''}</form>`,foot:`<button class="btn" form="F">${t('save')}</button>`,
  after:el=>el.querySelector('#F').addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(e.target),n=fd.get('name').trim();if(!n)return err(e.target,'name',t('required'));Object.assign(B(),{name:n,type:fd.get('type'),currency:fd.get('currency'),address:fd.get('address').trim()});save();toast(t('saved'));done()})}};
@@ -1339,7 +1418,7 @@ SCR.setSync=()=>{const info=AND?JSON.parse(AND.syncInfo()):null;return{bar:bar(t
  <p class="ptxt">${t('syncHelp')}</p><p class="ptxt">${t('phoneBackup')}</p><p class="ptxt">${t('icloudNote')}</p>`:`<p class="ptxt">${HOSTED?t('syncLocal'):docRef?t('syncCloud'):t('syncLocal')}</p><p class="ptxt">${HOSTED||IOS?t('iosBackupHelp'):t('webBackupHelp')}</p><p class="ptxt">${t('syncLast')}: <b style="color:var(--ink)">${S.lastBackup?fdate(S.lastBackup):t('never')}</b></p>`)+
  `<div class="sec">${t('backup')}</div><div class="kv"><button class="btn ghost" data-act="export">${ic('dl',20)} ${t('exportData')}</button>${AND?`<button class="btn ghost" data-act="import">${t('importData')}</button>`:`<label class="btn ghost">${t('importData')}<input type="file" id="imp" accept=".json,.zip,application/json,application/zip" hidden></label>`}</div>`,
  after:el=>{el.querySelector('#sAuto')?.addEventListener('change',e=>{AND.setSyncAuto(e.target.checked);if(e.target.checked)AND.syncNow(JSON.stringify(S),false)});el.querySelector('#imp')?.addEventListener('change',e=>{const f=e.target.files[0];if(f)importFile(f)})}}};
-SCR.about=()=>({bar:bar(t('about')),html:`<div class="pf" style="margin-top:20px"><span class="av" style="background:var(--g);color:#fff">${ic('store',40,1.8)}</span><b>Esep</b><small>1.1</small></div><p class="ptxt" style="font-size:16px;color:var(--ink)">${t('aboutText')}</p>`});
+SCR.about=()=>({bar:bar(t('about')),html:`<div class="pf" style="margin-top:20px"><span class="av" style="background:var(--g);color:#fff">${ic('store',40,1.8)}</span><b>Esep</b><small>1.11</small></div><p class="ptxt" style="font-size:16px;color:var(--ink)">${t('aboutText')}</p>`});
 
 /* backup / sync glue */
 function loadJSZip(){if(window.JSZip)return Promise.resolve(window.JSZip);try{const s=document.createElement('script');s.textContent=document.getElementById('jszip-src').textContent;document.head.appendChild(s);return window.JSZip?Promise.resolve(window.JSZip):Promise.reject(new Error('zip'))}catch(e){return Promise.reject(e)}}
@@ -1384,6 +1463,224 @@ function lock(){unlocked=false;if(document.querySelector('.pinpad'))return;const
 function setPin(){let first='';const Ly=pinPad(t('newPin'),async v=>{if(!first){first=v;return t('repeatPin')}if(v===first){S.pin=await hash(v);unlocked=true;save();render();return true}first='';return t('wrongPin')});
  const x=document.createElement('button');x.className='link';x.textContent=t('cancel');x.onclick=()=>Ly.remove();Ly.append(x)}
 
+
+
+/* ---------- sample records: only the app's own examples, never the user's data ---------- */
+const SAMPLE_C=[['Бакыт Асанов','+996 555 123 456'],['Нургүл Токтосунова','+996 700 445 210'],['Эрлан (поставщик)','+996 777 908 311'],['Айбек','+996 552 330 118'],['Жыпар (зергер)','+996 709 112 233'],['Курманбек (курулуш)','+996 550 771 902']];
+const SAMPLE_CASH=['Күнүмдүк сатуу','Ижара (бөлүгү)','Электр','Нан цехи'];
+const SAMPLE_P=[['Нан',30,22],['Сүт 1 л',85,70],['Шекер',95,80],['Кара чай',180,140]];
+function sampleParts(){const out=[];for(const b of S.biz){const cs=b.customers.filter(c=>c.demo||SAMPLE_C.some(s=>s[0]===c.name&&s[1]===c.phone)),ids=new Set(cs.map(c=>c.id));
+ const ps=b.products.filter(p=>p.demo||SAMPLE_P.some(s=>s[0]===p.name&&s[1]===p.sale&&s[2]===p.cost)),pids=new Set(ps.map(p=>p.id));
+ out.push({b,cs,es:b.entries.filter(e=>ids.has(e.cid)),cash:b.cash.filter(x=>x.demo||(SAMPLE_CASH.includes(x.note)&&!(x.media||[]).length&&x.unit==='KGS')),ps,ms:b.moves.filter(m=>pids.has(m.pid))})}return out}
+const sampleCount=()=>sampleParts().reduce((n,p)=>n+p.cs.length+p.cash.length+p.ps.length,0);
+async function removeSample(){const parts=sampleParts(),n=parts.reduce((k,p)=>k+p.cs.length+p.cash.length+p.ps.length,0);
+ if(!n){S.sample=false;save();render();toast(t('noSample'));return}
+ if(!await ask(t('removeSample')+'? ('+n+')',t('removeSample')))return;
+ for(const p of parts){const rm=new Set([...p.cs,...p.es,...p.cash,...p.ps,...p.ms]);delMediaOf([...rm]);const b=p.b;
+  b.customers=b.customers.filter(x=>!rm.has(x));b.entries=b.entries.filter(x=>!rm.has(x));b.cash=b.cash.filter(x=>!rm.has(x));b.products=b.products.filter(x=>!rm.has(x));b.moves=b.moves.filter(x=>!rm.has(x));
+  if(b.name==='Айгүл дүкөнү'&&!b.customers.length&&!b.cash.length&&!b.products.length)b.name=t('business')}
+ S.sample=false;save();render();toast(t('sampleRemoved'))}
+
+/* ---------- "is it really you?" before anything that cannot be undone ---------- */
+window.__dauth=(rid,ok)=>{const p=pend[rid];delete pend[rid];if(p)p(ok===true?true:ok==='none'?'none':false)};
+const deviceAuth=()=>new Promise(res=>{if(!AND||!AND.deviceAuth)return res('none');const r='d'+(++reqN);pend[r]=res;AND.deviceAuth(r,t('confirmMe'))});
+function pinCheck(){return new Promise(res=>{let ok=false;const Ly=pinPad(t('enterPin'),async v=>{if(await hash(v)===S.pin){ok=true;res(true);return true}return t('wrongPin')});
+ const x=document.createElement('button');x.type='button';x.className='link';x.textContent=t('cancel');x.onclick=()=>{Ly.remove();if(!ok)res(false)};Ly.append(x);
+ if(S.bio&&bioOK()){const bb=document.createElement('button');bb.type='button';bb.className='ib';bb.style.cssText='width:76px;height:76px;background:var(--gs);color:var(--gt)';bb.setAttribute('aria-label',t('useBio'));bb.innerHTML=ic('finger',40,1.6);
+  const go=async()=>{if(await bioAuth()){ok=true;Ly.remove();res(true)}};bb.onclick=go;Ly.insertBefore(bb,x);setTimeout(go,250)}})}
+function typeCheck(){return new Promise(res=>{let ok=false;const w=t('eraseWord');sheet(`<h2>${t('confirmMe')}</h2><p class="note" style="margin-top:0">${t('typeWord')} <b style="color:var(--r)">${esc(w)}</b></p>${fInp('w','','','text','autocomplete="off" autocapitalize="characters"')}<p class="note">${t('pinAdvice')}</p><div class="acts"><button type="button" class="btn ghost" data-close>${t('cancel')}</button><button class="btn red">${t('confirm')}</button></div>`,
+ (fd,f)=>{if(fd.get('w').trim().toUpperCase()!==w.toUpperCase())return err(f,'w',t('typeWord')+' '+w);ok=true;res(true)},null,()=>{if(!ok)res(false)})})}
+async function verifyMe(){
+ if(S.pin)return pinCheck();
+ const d=await deviceAuth();if(d===true)return true;if(d===false){toast(t('authFail'));return false}
+ if(!AND&&S.waId){try{if(await WA.auth(S.waId))return true}catch(e){}}
+ return typeCheck()}
+function eraseAll(){
+ sheet(`<h2 style="color:var(--r)">${t('clearAll')}</h2><p class="note" style="margin-top:0;font-size:16px;color:var(--ink)">${t('eraseWarn')}</p>
+ <div class="acts" style="flex-direction:column;gap:10px"><button type="button" class="btn ghost" style="width:100%" data-bk>${ic('dl',20)} ${t('saveBackupFirst')}</button><button type="button" class="btn red" style="width:100%" data-go>${ic('trash',20)} ${t('clearAll')}</button><button type="button" class="btn ghost" style="width:100%" data-close>${t('cancel')}</button></div>`,null,f=>{
+  f.querySelector('[data-bk]').onclick=()=>{close();AND?AND.exportBackup(JSON.stringify(S),`esep-backup-${today()}.zip`):exportWeb()};
+  f.querySelector('[data-go]').onclick=async()=>{close();if(!await ask(t('sureClear'),t('clearAll')))return;if(!await verifyMe())return;
+   delMediaOf(S.biz.flatMap(x=>[...x.entries,...x.cash,...x.moves,...x.products,...x.customers]));const nb=newBiz(t('business'));
+   S={v:2,lang:S.lang,cur:nb.id,pin:'',tpl:'',sample:false,set:S.set,rem:DEF_REM(),remLog:{},biz:[nb]};save();setRoot('profile');toast(t('erased'))}})}
+
+/* ---------- PDF reports: drawn with the app's own font, nothing leaves the phone ---------- */
+const RP={W:595.28,H:841.89,K:2.2,M:36};
+const rMoney=m=>Object.keys(m).length?Object.entries(m).map(([k,v])=>fmtRaw(k,v)).join('\n'):'';
+const rDate=s=>s?s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4):'';
+const nowStr=()=>{const d=new Date();return rDate(today())+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+function rangeOf(p,from,to){const d=new Date(),y=d.getFullYear(),m=d.getMonth();
+ if(p==='lastmonth'){const a=new Date(y,m-1,1),z=new Date(y,m,0);return[ds(a),ds(z)]}
+ if(p==='custom')return[from||'0000-01-01',to||'9999-12-31'];if(p==='all')return['0000-01-01','9999-12-31'];return[startOf(p),today()]}
+const pLabel=(p,a,z)=>p==='all'?t('allTime'):rDate(a)+' – '+rDate(z>today()?today():z);
+function periodAsk(def,cb){let per=def||'month';
+ sheet(`<h2>${t('reportPdf')}</h2><div class="sec" style="margin-top:0">${t('period')}</div><div class="chips" style="flex-wrap:wrap">${['all','today','week','month','lastmonth','year','custom'].map(p=>`<button type="button" class="chip${per===p?' on':''}" data-p="${p}">${t(p==='all'?'allTime':p==='custom'?'customPeriod':p)}</button>`).join('')}</div>
+ <div class="f2" id="cust" ${per==='custom'?'':'hidden'} style="margin-top:8px">${fInp('from',t('fromDate'),'','date')}${fInp('to',t('toDate'),today(),'date')}</div><div class="acts"><button type="button" class="btn ghost" data-close>${t('cancel')}</button><button class="btn">${ic('doc',20)} ${t('makeReport')}</button></div>`,
+ fd=>{const [a,z]=rangeOf(per,fd.get('from'),fd.get('to'));setTimeout(()=>cb(per,a,z),30)},
+ f=>f.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{per=b.dataset.p;f.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b));f.querySelector('#cust').hidden=per!=='custom'})))}
+
+function rWrap(x,s,w,max){const out=[];for(const para of String(s??'').split('\n')){let cur='';for(const word of para.split(' ')){const tr=cur?cur+' '+word:word;if(x.measureText(tr).width<=w||!cur){cur=tr}else{out.push(cur);cur=word}}out.push(cur)}
+ const r=out.map(l=>{if(x.measureText(l).width<=w)return l;let s2=l;while(s2.length>1&&x.measureText(s2+'…').width>w)s2=s2.slice(0,-1);return s2+'…'});
+ if(max&&r.length>max){const k=r.slice(0,max);k[max-1]=k[max-1].replace(/…?$/,'…');return k}return r}
+async function buildPdf(spec){
+ try{await Promise.all(['400','700','800'].map(w=>document.fonts.load(w+' 12px "Golos Text"','АаWw')))}catch(e){}
+ const {W,H,K,M}=RP,F='"Golos Text",system-ui,sans-serif',ink='#14201b',mut='#6b7a74',ln='#dfe5e2',grn='#0a9d69',red='#d6443c';
+ const pages=[];let cv,x,y;
+ const newPage=()=>{cv=document.createElement('canvas');cv.width=Math.round(W*K);cv.height=Math.round(H*K);x=cv.getContext('2d');x.scale(K,K);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='top';pages.push(cv);y=M};
+ const font=(w,s)=>x.font=`${w} ${s}px ${F}`;
+ const txt=(s,X,Y,c,al)=>{x.fillStyle=c||ink;x.textAlign=al||'left';x.fillText(s,X,Y)};
+ const hr=(Y,c)=>{x.fillStyle=c||ln;x.fillRect(M,Y,W-2*M,.8)};
+ newPage();
+ font(800,15);txt(spec.biz,M,y);font(400,9);txt(t('madeIn'),W-M,y+4,mut,'right');y+=24;hr(y);y+=12;
+ font(700,13);for(const l of rWrap(x,spec.title,W-2*M)){txt(l,W/2,y,ink,'center');y+=17}
+ if(spec.sub){font(400,10);for(const l of rWrap(x,spec.sub,W-2*M)){txt(l,W/2,y,mut,'center');y+=14}}
+ y+=6;hr(y);y+=14;
+ if(spec.sum&&spec.sum.length){const n=spec.sum.length,cw=(W-2*M)/n;let hh=0;
+  spec.sum.forEach((s,i)=>{const X=M+i*cw;font(700,10);txt(s[0],X,y,s[2]==='pos'?grn:s[2]==='neg'?red:ink);font(800,11.5);const ls=String(s[1]||'0').split('\n');ls.forEach((l,j)=>{for(const w of rWrap(x,l,cw-10,1))txt(w,X,y+15+j*15)});hh=Math.max(hh,15+ls.length*15)});
+  y+=hh+10;hr(y);y+=16}
+ for(const blk of spec.blocks||[]){
+  if(blk.h){if(y>H-M-80){newPage()}font(800,11);txt(blk.h,M,y);if(blk.hr){font(400,10);txt(blk.hr,W-M,y,mut,'right')}y+=20}
+  if(blk.note){font(400,10);for(const l of rWrap(x,blk.note,W-2*M)){if(y>H-M-30)newPage();txt(l,M,y,mut);y+=14}y+=6;continue}
+  const cols=blk.cols,tw=W-2*M,ws=cols.map(c=>c.w/cols.reduce((a,c2)=>a+c2.w,0)*tw);const PADX=4;
+  const head=()=>{font(700,9);let hh=0;const hl=cols.map((c,i)=>rWrap(x,c.h,ws[i]-2*PADX,2));hl.forEach(l=>hh=Math.max(hh,l.length*11));let X=M;cols.forEach((c,i)=>{hl[i].forEach((l,j)=>txt(l,c.a==='r'?X+ws[i]-PADX:c.a==='c'?X+ws[i]/2:X+PADX,y+j*11,ink,c.a==='r'?'right':c.a==='c'?'center':'left'));X+=ws[i]});y+=hh+6;x.fillStyle=ink;x.fillRect(M,y,tw,.9);y+=6};
+  head();
+  blk.rows.forEach((r,ri)=>{const bold=r._b;font(bold?700:400,9.5);const cl=r.map((v,i)=>i<cols.length?rWrap(x,v&&v.t!==undefined?v.t:v,ws[i]-2*PADX,bold?20:cols[i].max||8):[]);const rh=Math.max(1,...cl.map(l=>l.length))*12.5+8;
+   if(y+rh>H-M-22){newPage();head()}
+   if(bold){x.fillStyle='#eef7f2';x.fillRect(M,y-3,tw,rh)}
+   let X=M;cols.forEach((c,i)=>{const v=r[i],col=v&&v.c==='pos'?grn:v&&v.c==='neg'?red:v&&v.c==='mut'?mut:ink;cl[i].forEach((l,j)=>txt(l,c.a==='r'?X+ws[i]-PADX:c.a==='c'?X+ws[i]/2:X+PADX,y+j*12.5,col,c.a==='r'?'right':c.a==='c'?'center':'left'));X+=ws[i]});
+   y+=rh-3;hr(y);y+=4});
+  if(!blk.rows.length){font(400,10);txt('—',M+PADX,y,mut);y+=18}
+  y+=14}
+ pages.forEach((p,i)=>{const c=p.getContext('2d');c.textBaseline='top';c.font=`400 8.5px ${F}`;c.fillStyle=mut;c.textAlign='left';c.fillText('Esep · '+nowStr(),M,H-M+8);c.textAlign='right';c.fillText(t('pageN')+' '+(i+1)+' / '+pages.length,W-M,H-M+8)});
+ const imgs=pages.map(p=>p.toDataURL('image/jpeg',.86));
+ return{imgs,bytes:pdfBytes(imgs)}}
+function pdfBytes(imgs){const enc=new TextEncoder(),parts=[],offs=[];let len=0;const put=d=>{const u=typeof d==='string'?enc.encode(d):d;parts.push(u);len+=u.length};
+ const n=imgs.length,obj=(i,body)=>{offs[i]=len;put(i+' 0 obj\n');body();put('\nendobj\n')};
+ put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+ obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));
+ obj(2,()=>put(`<< /Type /Pages /Count ${n} /Kids [${imgs.map((_,i)=>(3+i*3)+' 0 R').join(' ')}] >>`));
+ imgs.forEach((im,i)=>{const p=3+i*3,bin=atob(im.split(',')[1]),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
+  const w=Math.round(RP.W*RP.K),h=Math.round(RP.H*RP.K),cs=`q ${RP.W} 0 0 ${RP.H} 0 0 cm /Im0 Do Q`;
+  obj(p,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${RP.W} ${RP.H}] /Resources << /XObject << /Im0 ${p+2} 0 R >> >> /Contents ${p+1} 0 R >>`));
+  obj(p+1,()=>put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+  obj(p+2,()=>{put(`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${u.length} >>\nstream\n`);put(u);put('\nendstream')})});
+ const total=3+n*3,xref=len;put(`xref\n0 ${total}\n0000000000 65535 f \n`+offs.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+ const out=new Uint8Array(len);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out}
+const b64of=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+async function pdfSave(name,bytes){
+ if(AND&&AND.saveB64){AND.saveB64(name,b64of(bytes),'application/pdf');return}
+ const file=new File([bytes],name,{type:'application/pdf'});
+ try{const dl=!HOSTED&&window.claude&&await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:file});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000)}
+async function pdfShare(name,bytes){
+ if(AND&&AND.shareB64){AND.shareB64(name,b64of(bytes),'application/pdf');return}
+ const file=new File([bytes],name,{type:'application/pdf'});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+ pdfSave(name,bytes)}
+async function showReport(spec,csvFn){
+ const wait=document.createElement('div');wait.className='toast';wait.textContent=t('making');document.body.append(wait);
+ let r;try{r=await buildPdf(spec)}catch(e){wait.remove();toast(t('repFail'));return}wait.remove();
+ const name=safeName(spec.file+' '+today())+'.pdf';
+ const Lv=document.createElement('div');Lv.className='repv';
+ Lv.innerHTML=`<header><button type="button" class="ib" data-x aria-label="${t('back')}">${ic('close',26)}</button><b>${esc(spec.title)}</b><span></span></header><div class="pgs">${r.imgs.map((s,i)=>`<img src="${s}" alt="${t('pageN')} ${i+1}">`).join('')}<small>${esc(name)} · ${kb(r.bytes.length)} · ${r.imgs.length} ${t('pagesW')}</small></div>
+ <footer><button type="button" class="btn ghost" data-sv>${ic('dl',20)} ${t('saveFile')}</button><button type="button" class="btn" data-sh>${ic('share',20)} ${t('share').replace('…','')}</button>${csvFn?`<button type="button" class="btn ghost" data-csv>CSV</button>`:''}</footer>`;
+ document.body.append(Lv);document.body.classList.add('repon');
+ const shut=()=>{Lv.remove();document.body.classList.remove('repon');window.removeEventListener('popstate',shut)};
+ Lv.querySelector('[data-x]').onclick=shut;Lv.querySelector('[data-sv]').onclick=()=>pdfSave(name,r.bytes);Lv.querySelector('[data-sh]').onclick=()=>pdfShare(name,r.bytes);if(csvFn)Lv.querySelector('[data-csv]').onclick=csvFn;
+ Lv.querySelector('.pgs').addEventListener('dblclick',e=>{if(e.target.tagName==='IMG')Lv.classList.toggle('zoom')})}
+
+/* the reports */
+const lastTx=(b,cid)=>b.entries.filter(e=>e.cid===cid).map(e=>e.date).sort().pop()||'';
+function repCustomers(){const b=B(),q=UI.q.trim().toLowerCase(),qd=q.replace(/\D/g,'');
+ let l=b.customers.filter(c=>!q||c.name.toLowerCase().includes(q)||(qd&&digits(c.phone).includes(qd))).map(c=>({c,m:balMap(c.id),d:lastTx(b,c.id)}));
+ l=l.filter(({m})=>{const vs=Object.values(m);return UI.filter==='all'||(UI.filter==='get'&&vs.some(v=>v>0))||(UI.filter==='give'&&vs.some(v=>v<0))||(UI.filter==='settled'&&!vs.length)});
+ l.sort(UI.sort==='az'?(a,z)=>a.c.name.localeCompare(z.c.name):UI.sort==='high'?(a,z)=>mainV(z.m)-mainV(a.m):UI.sort==='low'?(a,z)=>mainV(a.m)-mainV(z.m):(a,z)=>z.d.localeCompare(a.d));
+ const G={},V={};l.forEach(({m})=>{for(const k in m){if(m[k]>0)G[k]=(G[k]||0)+m[k];else V[k]=(V[k]||0)-m[k]}});const bal={};for(const k in G)bal[k]=G[k];for(const k in V)bal[k]=(bal[k]||0)-V[k];
+ const fl={all:'fAll',get:'fGet',give:'fGive',settled:'fSettled'}[UI.filter];
+ showReport({file:t('repCustomers'),biz:b.name,title:t('repCustomers'),sub:t('asOf')+' '+rDate(today()),sum:[[t('youWillGet'),rMoney(G)||'0','pos'],[t('youWillGive'),rMoney(V)||'0','neg'],[t('balance'),rMoney(bal)||'0']],
+  blocks:[{h:t('customers')+': '+l.length+' ('+t(fl)+')',cols:[{h:'№',w:4,a:'c'},{h:t('colName'),w:22},{h:t('phone'),w:16},{h:t('youWillGet'),w:16,a:'r'},{h:t('youWillGive'),w:16,a:'r'},{h:t('lastTx'),w:12,a:'c'}],
+   rows:l.map(({c,m,d},i)=>[String(i+1),c.name,c.phone||'',{t:rMoney(side(m,'get')),c:'pos'},{t:rMoney(side(m,'give')),c:'neg'},rDate(d)]).concat(l.length?[Object.assign(['',t('total'),'',{t:rMoney(G),c:'pos'},{t:rMoney(V),c:'neg'},''],{_b:1})]:[])}]},
+  ()=>download(safeName(t('repCustomers')+' '+today())+'.csv',csv([[t('colName'),t('phone'),t('youWillGet'),t('youWillGive'),t('lastTx')],...l.map(({c,m,d})=>[c.name,c.phone||'',rMoney(side(m,'get')).replace(/\n/g,'; '),rMoney(side(m,'give')).replace(/\n/g,'; '),d])]),'text/csv'))}
+function repCustomer(c){const H=UI.hf&&UI.hf.cid===c.id?UI.hf:null;periodAsk(H&&H.period!=='all'?H.period:'all',(p,a,z)=>{const b=B();
+ const all=b.entries.filter(e=>e.cid===c.id).sort((x,y)=>(x.date+x.ts).localeCompare(y.date+y.ts)),open={},run={},G={},T={};
+ all.filter(e=>e.date<a).forEach(e=>{const k=keyOf(e);open[k]=(open[k]||0)+(e.kind==='gave'?e.amt:-e.amt)});Object.assign(run,open);
+ const rows=[];if(Object.values(open).some(v=>v))rows.push(Object.assign([rDate(a),t('opening'),'','',{t:rMoney(open)}],{_b:1}));
+ all.filter(e=>e.date>=a&&e.date<=z).forEach(e=>{const k=keyOf(e);run[k]=(run[k]||0)+(e.kind==='gave'?e.amt:-e.amt);(e.kind==='gave'?G:T)[k]=((e.kind==='gave'?G:T)[k]||0)+e.amt;
+  rows.push([rDate(e.date),[e.note||'',e.item&&!(e.note||'').toLowerCase().includes(e.item.toLowerCase())?e.item:'',e.due?t('dueOn')+' '+rDate(e.due):'',(e.media||[]).length?'('+t('media').toLowerCase()+': '+e.media.length+')':''].filter(Boolean).join(' · ')||(e.kind==='gave'?t('iGave'):t('iGot')),e.kind==='gave'?{t:fmtRaw(k,e.amt),c:'neg'}:'',e.kind==='got'?{t:fmtRaw(k,e.amt),c:'pos'}:'',fmtRaw(k,run[k])])});
+ const cl={};for(const k in run){const v=Math.round(run[k]*1000)/1000;if(v)cl[k]=v}
+ rows.push(Object.assign(['',t('closing'),{t:rMoney(G),c:'neg'},{t:rMoney(T),c:'pos'},rMoney(cl)||'0'],{_b:1}));
+ const vs=Object.values(cl),st=!vs.length?t('settledUp'):vs.every(v=>v>0)?t('owesYou'):vs.every(v=>v<0)?t('youOwe'):t('balance');
+ showReport({file:c.name,biz:b.name,title:t('repStatement')+': '+c.name,sub:[c.phone,c.address].filter(Boolean).join(' · ')+(c.phone||c.address?'\n':'')+t('period')+': '+pLabel(p,a,z),
+  sum:[[t('iGave'),rMoney(G)||'0','neg'],[t('iGot'),rMoney(T)||'0','pos'],[st,rMoney(Object.fromEntries(Object.entries(cl).map(([k,v])=>[k,Math.abs(v)])))||'0',vs.every(v=>v>0)?'pos':vs.every(v=>v<0)?'neg':'']],
+  blocks:[{h:t('history'),hr:t('records')+': '+(rows.length-1-(rows[0]&&rows[0][1]===t('opening')?1:0)),cols:[{h:t('date'),w:12,a:'c'},{h:t('note').replace(/ \(.*\)/,''),w:37,max:5},{h:t('iGave'),w:17,a:'r'},{h:t('iGot'),w:17,a:'r'},{h:t('balance'),w:17,a:'r'}],rows},{note:t('balNote')}]},()=>custCsv(c))})}
+function repDebts(){const b=B(),s=UI.dside,all=dItems(s).sort((a,z)=>z.v-a.v),T={},Lt={};
+ all.forEach(x=>{for(const k in x.m){T[k]=(T[k]||0)+x.m[k];if(bucket(x.d)==='late')Lt[k]=(Lt[k]||0)+x.m[k]}});
+ const stl=x=>{const bk=bucket(x.d);return bk==='late'?{t:t('overdue'),c:'neg'}:bk==='today'?{t:t('today'),c:'pos'}:bk==='soon'?t('upcoming'):{t:t('noDate'),c:'mut'}};
+ const title=s==='get'?t('owedToMe'):t('iOwe');
+ showReport({file:title,biz:b.name,title:t('repDebts')+': '+title,sub:t('asOf')+' '+rDate(today()),sum:[[s==='get'?t('toCollect'):t('toPay'),rMoney(T)||'0',s==='get'?'pos':'neg'],[t('overdue'),rMoney(Lt)||'0','neg'],[t('customers'),String(all.length)]],
+  blocks:[{cols:[{h:'№',w:4,a:'c'},{h:t('colName'),w:24},{h:t('phone'),w:17},{h:t('amount'),w:20,a:'r'},{h:t('expected'),w:13,a:'c'},{h:t('status'),w:14,a:'c'}],
+   rows:all.map((x,i)=>[String(i+1),x.c.name,x.c.phone||'',{t:rMoney(x.m),c:s==='get'?'pos':'neg'},rDate(x.d),stl(x)]).concat(all.length?[Object.assign(['',t('total'),'',{t:rMoney(T),c:s==='get'?'pos':'neg'},'',''],{_b:1})]:[])}]})}
+function repCash(){periodAsk(UI.period==='all'?'all':UI.period,(p,a,z)=>{const b=B(),l=b.cash.filter(x=>x.date>=a&&x.date<=z).sort((x,y)=>(x.date+(x.time||'')).localeCompare(y.date+(y.time||'')));
+ const by=(arr,f)=>{const r={};arr.forEach(x=>{const k=x.unit||b.currency;r[k]=(r[k]||0)+f(x)});for(const k in r){r[k]=Math.round(r[k]*1000)/1000;if(!r[k])delete r[k]}return r};
+ const inc=by(l.filter(x=>x.kind==='in'),x=>x.amt),exp=by(l.filter(x=>x.kind==='out'),x=>x.amt),net=by(l,x=>x.kind==='in'?x.amt:-x.amt);
+ const cashN=by(l.filter(x=>x.method==='cash'),x=>x.kind==='in'?x.amt:-x.amt),onN=by(l.filter(x=>x.method==='online'),x=>x.kind==='in'?x.amt:-x.amt);
+ showReport({file:t('repCash'),biz:b.name,title:t('repCash'),sub:t('period')+': '+pLabel(p,a,z),sum:[[t('income'),rMoney(inc)||'0','pos'],[t('expense'),rMoney(exp)||'0','neg'],[t('net'),rMoney(net)||'0']],
+  blocks:[{cols:[{h:t('date'),w:12,a:'c'},{h:t('time'),w:8,a:'c'},{h:t('note').replace(/ \(.*\)/,''),w:34,max:3},{h:t('method'),w:12,a:'c'},{h:t('income'),w:17,a:'r'},{h:t('expense'),w:17,a:'r'}],
+   rows:l.map(x=>[rDate(x.date),x.time||'',x.note||(x.kind==='in'?t('income'):t('expense')),x.method==='cash'?t('cash'):t('online'),x.kind==='in'?{t:fmtRaw(x.unit||b.currency,x.amt),c:'pos'}:'',x.kind==='out'?{t:fmtRaw(x.unit||b.currency,x.amt),c:'neg'}:'']).concat(l.length?[Object.assign(['','',t('total'),'',{t:rMoney(inc),c:'pos'},{t:rMoney(exp),c:'neg'}],{_b:1})]:[])},
+   {h:t('byMethod'),cols:[{h:t('method'),w:30},{h:t('net'),w:70,a:'r'}],rows:[[t('cash'),rMoney(cashN)||'0'],[t('online'),rMoney(onN)||'0']]}]})})}
+function repStock(){periodAsk('month',(p,a,z)=>{const b=B(),ps=[...b.products].sort((x,y)=>x.name.localeCompare(y.name)),cur=b.currency;
+ const val=sum(ps,x=>Math.max(0,stockOf(x.id))*x.cost),M=b.moves.filter(m=>m.kind==='out'&&m.date>=a&&m.date<=z),sales=sum(M,m=>m.qty*m.price),prof=sum(M,profitOf),low=ps.filter(x=>stockOf(x.id)<=x.low).length;
+ const bs={};M.forEach(m=>{const o=bs[m.pid]||(bs[m.pid]={q:0,v:0,p:0});o.q+=m.qty;o.v+=m.qty*m.price;o.p+=profitOf(m)});
+ showReport({file:t('repStock'),biz:b.name,title:t('repStock'),sub:t('asOf')+' '+rDate(today())+' · '+t('sales')+': '+pLabel(p,a,z),sum:[[t('stockValue'),fmtRaw(cur,val)],[t('sales'),fmtRaw(cur,sales),'pos'],[t('profit'),fmtRaw(cur,prof),prof>=0?'pos':'neg'],[t('lowStock'),String(low),low?'neg':'']],
+  blocks:[{h:t('stock'),hr:ps.length+'',cols:[{h:'№',w:4,a:'c'},{h:t('productName'),w:26},{h:t('inStock'),w:13,a:'r'},{h:t('costPrice'),w:14,a:'r'},{h:t('salePrice'),w:14,a:'r'},{h:t('stockValue'),w:17,a:'r'},{h:'',w:12,a:'c'}],
+   rows:ps.map((x,i)=>{const s=stockOf(x.id),lo=s<=x.low;return[String(i+1),x.name,{t:nf(s)+' '+unitShort(x.unit),c:lo?'neg':''},fmtRaw(cur,x.cost),fmtRaw(cur,x.sale),fmtRaw(cur,Math.max(0,s)*x.cost),lo?{t:t('lowStock'),c:'neg'}:'']}).concat(ps.length?[Object.assign(['',t('total'),'','','',fmtRaw(cur,val),''],{_b:1})]:[])},
+  {h:t('sales')+' · '+pLabel(p,a,z),cols:[{h:t('productName'),w:34},{h:t('soldUnits'),w:20,a:'r'},{h:t('sales'),w:23,a:'r'},{h:t('profit'),w:23,a:'r'}],
+   rows:Object.entries(bs).sort((x,y)=>y[1].v-x[1].v).map(([pid,o])=>{const pr=b.products.find(x=>x.id===pid);return[pr?pr.name:'—',nf(o.q)+' '+(pr?unitShort(pr.unit):''),{t:fmtRaw(cur,o.v),c:'pos'},{t:fmtRaw(cur,o.p),c:o.p>=0?'pos':'neg'}]}).concat(M.length?[Object.assign([t('total'),'',{t:fmtRaw(cur,sales),c:'pos'},{t:fmtRaw(cur,prof),c:prof>=0?'pos':'neg'}],{_b:1})]:[])}]})})}
+function repSummary(){periodAsk(UI.rperiod,(p,a,z)=>{const b=B(),inR=d=>d>=a&&d<=z,E=b.entries.filter(e=>inR(e.date)),C=b.cash.filter(x=>inR(x.date)),M=b.moves.filter(m=>m.kind==='out'&&inR(m.date));
+ const by=(arr,f,kf)=>{const r={};arr.forEach(x=>{const k=kf(x);r[k]=(r[k]||0)+f(x)});for(const k in r){r[k]=Math.round(r[k]*1000)/1000;if(!r[k])delete r[k]}return r};
+ const cu=x=>x.unit||b.currency,inc=by(C.filter(x=>x.kind==='in'),x=>x.amt,cu),exp=by(C.filter(x=>x.kind==='out'),x=>x.amt,cu),net=by(C,x=>x.kind==='in'?x.amt:-x.amt,cu);
+ const given=by(E.filter(e=>e.kind==='gave'),e=>e.amt,keyOf),back=by(E.filter(e=>e.kind==='got'),e=>e.amt,keyOf),sales=sum(M,m=>m.qty*m.price),prof=sum(M,profitOf);
+ const top=dItems('get').sort((x,y)=>y.v-x.v).slice(0,10),topG=dItems('give').sort((x,y)=>y.v-x.v).slice(0,10);
+ showReport({file:t('repSummary'),biz:b.name,title:t('repSummary'),sub:t('period')+': '+pLabel(p,a,z),sum:[[t('income'),rMoney(inc)||'0','pos'],[t('expense'),rMoney(exp)||'0','neg'],[t('net'),rMoney(net)||'0']],
+  blocks:[{h:t('overview'),cols:[{h:'',w:55},{h:'',w:45,a:'r'}],rows:[[t('debtsGiven'),{t:rMoney(given)||'0',c:'neg'}],[t('debtsBack'),{t:rMoney(back)||'0',c:'pos'}],[t('sales'),fmtRaw(b.currency,sales)],[t('profit'),{t:fmtRaw(b.currency,prof),c:prof>=0?'pos':'neg'}],[t('youWillGet')+' ('+t('asOf').toLowerCase()+' '+rDate(today())+')',{t:rMoney(totals('get'))||'0',c:'pos'}],[t('youWillGive')+' ('+t('asOf').toLowerCase()+' '+rDate(today())+')',{t:rMoney(totals('give'))||'0',c:'neg'}],[t('stockValue'),fmtRaw(b.currency,sum(b.products,x=>Math.max(0,stockOf(x.id))*x.cost))]]},
+   {h:t('topDebtors'),cols:[{h:t('colName'),w:45},{h:t('phone'),w:25},{h:t('amount'),w:30,a:'r'}],rows:top.map(x=>[x.c.name,x.c.phone||'',{t:rMoney(x.m),c:'pos'}])},
+   {h:t('iOwe'),cols:[{h:t('colName'),w:45},{h:t('phone'),w:25},{h:t('amount'),w:30,a:'r'}],rows:topG.map(x=>[x.c.name,x.c.phone||'',{t:rMoney(x.m),c:'neg'}])}]})})}
+const repBtn=k=>`<button class="repb" data-act="rep" data-v="${k}">${ic('doc',18,2)}<span>${t('report')}</span></button>`;
+
+/* ---------- exchange rates from the National Bank of the Kyrgyz Republic ---------- */
+const RATES_KEY='esep-rates',RATE_MAIN=['USD','EUR','RUB','KZT','CNY','UZS','TJS','AZN','TMT','TRY','KRW'];
+const RATES_WEB=['https://raw.githubusercontent.com/Abdukahhar97/ESEP/main/rates.json','rates.json'];
+let RT=(()=>{try{return JSON.parse(localStorage.getItem(RATES_KEY))||null}catch(e){return null}})(),rtBusy=false,rtErr=false;
+window.__net=(rid,ok,txt)=>{const p=pend[rid];delete pend[rid];if(p)p(ok?txt:null)};
+const nbkrGet=kind=>new Promise(res=>{const r='n'+(++reqN);pend[r]=res;AND.fetchNbkr(kind,r)});
+function parseNbkr(xml){const d=new DOMParser().parseFromString(xml,'text/xml'),root=d.querySelector('CurrencyRates');if(!root)return null;const out={date:root.getAttribute('Date')||'',r:{},n:{}};
+ d.querySelectorAll('Currency').forEach(c=>{const code=c.getAttribute('ISOCode'),nom=parseFloat((c.querySelector('Nominal')?.textContent||'1').replace(',','.'))||1,v=parseFloat((c.querySelector('Value')?.textContent||'').replace(',','.'));if(code&&isFinite(v)&&v>0){out.r[code]=v/nom;out.n[code]=nom}});
+ return Object.keys(out.r).length?out:null}
+async function loadRates(force){
+ if(rtBusy)return;if(!force&&RT&&Date.now()-RT.at<3600e3)return;rtBusy=true;rtErr=false;let got=null;
+ try{if(AND&&AND.fetchNbkr){const [dx,wx]=await Promise.all([nbkrGet('daily'),nbkrGet('weekly')]);const d=dx&&parseNbkr(dx),w=wx&&parseNbkr(wx);
+   if(d||w)got={date:d?d.date:'',wdate:w?w.date:'',r:{...(w?w.r:{}),...(d?d.r:{})},n:{...(w?w.n:{}),...(d?d.n:{})},daily:d?Object.keys(d.r):[]}}}catch(e){}
+ if(!got){for(const u of RATES_WEB){try{const res=await fetch(u+'?t='+Math.floor(Date.now()/6e5),{cache:'no-store'});if(!res.ok)continue;const j=await res.json();if(j&&j.r&&Object.keys(j.r).length){got=j;break}}catch(e){}}}
+ rtBusy=false;
+ if(got){const prev=RT&&RT.r&&(RT.date!==got.date||RT.wdate!==got.wdate)?RT.r:(RT&&RT.prev)||null;RT={...got,at:Date.now(),prev};try{localStorage.setItem(RATES_KEY,JSON.stringify(RT))}catch(e){}}else rtErr=true;
+ if(curS()&&['rates','profile'].includes(curS().name))render()}
+const curName=k=>{try{const n=new Intl.DisplayNames([LOC[S.lang]||'en'],{type:'currency'}).of(k);if(n&&n!==k)return lt(n[0].toUpperCase()+n.slice(1))}catch(e){}const c=CURS.find(x=>x[0]===k);return c?lt(c[3][lix()]||c[3][0]):k};
+const rateNum=v=>new Intl.NumberFormat(S.lang==='en'?'en-US':S.lang==='tr'?'tr-TR':'ru-RU',{minimumFractionDigits:v<1?4:2,maximumFractionDigits:v<1?6:4}).format(v);
+const kgsPer=k=>k==='KGS'?1:RT&&RT.r?RT.r[k]:undefined;
+const rateHint=()=>RT&&RT.r&&RT.r.USD?'1 $ = '+rateNum(RT.r.USD)+' '+curSym('KGS'):t('ratesNbkr');
+SCR.rates=(p,s)=>{const st=s.st||(s.st={amt:'100',from:'USD',to:'KGS'});if(!s.asked){s.asked=1;setTimeout(()=>loadRates(false),50)}
+ const has=RT&&RT.r&&Object.keys(RT.r).length,codes=has?Object.keys(RT.r):[],main=RATE_MAIN.filter(k=>codes.includes(k)),other=codes.filter(k=>!RATE_MAIN.includes(k)).sort();
+ const conv=()=>{const a=parseAmt(st.amt),f=kgsPer(st.from),z=kgsPer(st.to);return isFinite(a)&&f&&z?a*f/z:NaN};
+ const opts=['KGS',...main,...other].map(k=>[k,k+' · '+curName(k)]);
+ const row=k=>{const v=RT.r[k],n=(RT.n&&RT.n[k])||1,pv=RT.prev&&RT.prev[k],dlt=pv?v-pv:0,up=dlt>1e-9,dn=dlt<-1e-9;
+  return `<div class="rrow"><span class="rc">${esc(k)}</span><span class="mid"><b>${esc(curName(k))}</b><small>${n>1?n+' '+esc(k)+' = '+rateNum(v*n)+' '+esc(curSym('KGS'))+' · ':''}${RT.daily&&RT.daily.includes(k)?t('daily'):t('weekly')}</small></span><span class="amt num">${rateNum(v)}<small class="${up?'pos':dn?'neg':'mut'}">${up?'▲ +'+rateNum(dlt):dn?'▼ '+rateNum(dlt):'—'}</small></span></div>`};
+ return{bar:bar(t('rates'),false,`<button class="ib" data-act="ratesRefresh" aria-label="${t('refresh')}">${ic('sync',22)}</button>`),
+ html:`<div class="h2">${t('rates')}</div><p class="ptxt" style="margin-top:-4px">${t('ratesNbkr')}</p>
+ ${has?`<div class="convbox"><span>${t('converter')}</span><div class="conv"><input class="inp num" id="ca" inputmode="decimal" value="${esc(st.amt)}" aria-label="${t('amount')}"><select class="sel" id="cf">${opts.map(o=>`<option value="${o[0]}"${o[0]===st.from?' selected':''}>${esc(o[1])}</option>`).join('')}</select><button type="button" class="ib" data-act="ratesSwap" aria-label="⇅">⇅</button><select class="sel" id="ct">${opts.map(o=>`<option value="${o[0]}"${o[0]===st.to?' selected':''}>${esc(o[1])}</option>`).join('')}</select></div><b class="num" id="cr">${isFinite(conv())?esc(fmtRaw(st.to,Math.round(conv()*100)/100)):'—'}</b></div>`:''}
+ <p class="ptxt">${rtBusy&&!has?t('loading'):''}${rtErr?`<span class="badge warn">${has?t('offlineRates'):t('noRates')}</span>`:''}${has?`${t('ratesFor')} <b style="color:var(--ink)">${esc(RT.date||RT.wdate)}</b>${RT.wdate&&RT.wdate!==RT.date?' · '+t('weekly')+' '+esc(RT.wdate):''}<br>${t('updatedAt')}: ${new Date(RT.at).toLocaleString(LOC[S.lang])}`:''}</p>
+ ${has?`<div class="sec">${t('perOne')} (${esc(curSym('KGS'))})</div><div class="list">${main.map(row).join('')}</div>${other.length?`<details class="rmore"><summary>${t('otherCur')} (${other.length})</summary><div class="list">${other.map(row).join('')}</div></details>`:''}`:`<div class="empty">${emptyPic}${rtBusy?t('loading'):t('noRates')}</div>`}
+ <p class="ptxt">${t('ratesSrc')}</p>`,
+ after:el=>{const upd=()=>{const r=conv(),o=el.querySelector('#cr');if(o)o.textContent=isFinite(r)?fmtRaw(st.to,Math.round(r*100)/100):'—'};
+  el.querySelector('#ca')?.addEventListener('input',e=>{st.amt=e.target.value;upd()});el.querySelector('#cf')?.addEventListener('change',e=>{st.from=e.target.value;upd()});el.querySelector('#ct')?.addEventListener('change',e=>{st.to=e.target.value;upd()})}}};
 
 /* ---------- hide add buttons while the list is scrolling ---------- */
 {let st=0,ut=0,ly=scrollY,hid=false;const u=()=>ut=Date.now();addEventListener('touchmove',u,{passive:true});addEventListener('wheel',u,{passive:true});
@@ -1462,14 +1759,14 @@ document.addEventListener('click',async ev=>{
    b.cash.filter(x=>inP(x.date,p)).forEach(x=>rows.push([x.date,x.kind==='in'?t('income'):t('expense'),'',x.amt,x.unit||b.currency,x.method==='cash'?t('cash'):t('online'),x.note]));
    b.moves.filter(m=>inP(m.date,p)).forEach(m=>rows.push([m.date,m.kind==='in'?t('came'):t('gone'),b.products.find(x=>x.id===m.pid)?.name,m.qty*m.price,b.currency,'',m.qty+' × '+m.price]));
    download(`report ${today()}.csv`,csv([rows[0],...rows.slice(1).sort((x,y)=>x[0].localeCompare(y[0]))]),'text/csv');break}
-  case 'delBiz':sheet(`<h2>${t('deleteBusiness')}</h2><p class="note">${t('typeToDelete')} <b style="color:var(--ink)">${esc(b.name)}</b></p>${fInp('n','','','text','autocomplete="off"')}<div class="acts"><button type="button" class="btn ghost" data-close>${t('cancel')}</button><button class="btn red">${t('delete')}</button></div>`,(fd,f)=>{if(fd.get('n').trim()!==b.name)return err(f,'n',t('typeToDelete'));delMediaOf([...b.entries,...b.cash,...b.moves,...b.products,...b.customers]);S.biz=S.biz.filter(x=>x.id!==b.id);S.cur=S.biz[0].id;save();setRoot('profile')});break;
+  case 'delBiz':sheet(`<h2>${t('deleteBusiness')}</h2><p class="note">${t('typeToDelete')} <b style="color:var(--ink)">${esc(b.name)}</b></p>${fInp('n','','','text','autocomplete="off"')}<div class="acts"><button type="button" class="btn ghost" data-close>${t('cancel')}</button><button class="btn red">${t('delete')}</button></div>`,(fd,f)=>{if(fd.get('n').trim()!==b.name)return err(f,'n',t('typeToDelete'));setTimeout(async()=>{if(!await verifyMe())return;delMediaOf([...b.entries,...b.cash,...b.moves,...b.products,...b.customers]);S.biz=S.biz.filter(x=>x.id!==b.id);S.cur=S.biz[0].id;save();setRoot('profile')},60)});break;
   case 'lang':setLang(v);break;
   case 'langScript':scriptSheet(v);break;
   case 'mq':S.set.media=v;save();render();break;
   case 'thm':S.set.theme=v;save();applyTheme();render();break;
   case 'icn':S.set.icon=v;save();try{AND.setIcon(v==='auto'?(ICONOF[S.lang]||'kg'):v)}catch(e){}render();break;
-  case 'pinSet':setPin();break;
-  case 'pinOff':if(await ask(t('removePin')+'?',t('removePin'))){S.pin='';save();render()}break;
+  case 'pinSet':if(S.pin&&!await pinCheck())break;setPin();break;
+  case 'pinOff':if(await ask(t('removePin')+'?',t('removePin'))&&await pinCheck()){S.pin='';S.bio=false;delete S.waId;save();render()}break;
   case 'lockNow':lock();break;
   case 'export':AND?AND.exportBackup(JSON.stringify(S),`esep-backup-${today()}.zip`):exportWeb();break;
   case 'import':AND.importBackup();break;
@@ -1477,8 +1774,12 @@ document.addEventListener('click',async ev=>{
   case 'syncPick':AND.syncSetup('pick');break;
   case 'syncNow':AND.syncNow(JSON.stringify(S),true);break;
   case 'syncLoad':AND.syncLoad('manual');break;
-  case 'fresh':if(await ask(t('startFresh')+'?',t('startFresh'))){delMediaOf(S.biz.flatMap(x=>[...x.entries,...x.cash,...x.moves,...x.products,...x.customers]));const nb=newBiz(t('business'));S.biz=[nb];S.cur=nb.id;S.sample=false;save();setRoot('profile');push('setBiz')}break;
-  case 'clearAll':if(await ask(t('sureClear'),t('clearAll'))){delMediaOf(S.biz.flatMap(x=>[...x.entries,...x.cash,...x.moves,...x.products,...x.customers]));const nb=newBiz(t('business'));S={v:2,lang:S.lang,cur:nb.id,pin:'',tpl:'',sample:false,set:S.set,rem:DEF_REM(),remLog:{},biz:[nb]};save();setRoot('profile')}break;
+  case 'fresh':case 'rmSample':removeSample();break;
+  case 'rep':({customers:repCustomers,debts:repDebts,cashbook:repCash,stock:repStock,reports:repSummary}[v]||repSummary)();break;
+  case 'repCust':repCustomer(b.customers.find(c=>c.id===id));break;
+  case 'ratesRefresh':loadRates(true);render();break;
+  case 'ratesSwap':{const s=curS().st;if(s){[s.from,s.to]=[s.to,s.from];render()}break}
+  case 'clearAll':eraseAll();break;
  }
 });
 function curUnit(){const s=curS();return s.st?s.st.unit:B().currency}
