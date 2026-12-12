@@ -1,0 +1,46 @@
+name: NBKR exchange rates
+# Every 3 hours: read the public daily and weekly rates of the National Bank of the Kyrgyz Republic
+# and save them as rates.json for the Esep iPhone app. Nothing about app users is involved.
+on:
+  schedule:
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read rates from nbkr.kg
+        run: |
+          python3 - <<'PY'
+          import json, time, urllib.request, xml.etree.ElementTree as ET
+          def get(kind):
+              req = urllib.request.Request(f'https://www.nbkr.kg/XML/{kind}.xml', headers={'User-Agent': 'Esep rates'})
+              root = ET.fromstring(urllib.request.urlopen(req, timeout=30).read())
+              r, n = {}, {}
+              for c in root.iter('Currency'):
+                  code = c.get('ISOCode'); nom = float((c.findtext('Nominal') or '1').replace(',', '.')) or 1
+                  v = float((c.findtext('Value') or '0').replace(',', '.'))
+                  if code and v > 0: r[code] = round(v / nom, 8); n[code] = nom
+              return root.get('Date', ''), r, n
+          dd, dr, dn = get('daily'); wd, wr, wn = get('weekly')
+          if not dr: raise SystemExit('no daily rates')
+          old = {}
+          try: old = json.load(open('rates.json'))
+          except Exception: pass
+          new = {'src': 'nbkr.kg', 'date': dd, 'wdate': wd, 'r': {**wr, **dr}, 'n': {**wn, **dn}, 'daily': sorted(dr)}
+          if {k: old.get(k) for k in new} != new:
+              new['at'] = int(time.time() * 1000)
+              json.dump(new, open('rates.json', 'w'), ensure_ascii=False, indent=1)
+              print('updated', dd, wd)
+          else:
+              print('no change')
+          PY
+      - name: Save
+        run: |
+          git config user.name "esep-rates"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rates.json
+          git diff --cached --quiet || (git commit -m "NBKR rates" && git push)
