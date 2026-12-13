@@ -360,6 +360,9 @@ body.repon{overflow:hidden}
 .conv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0}.conv .sel,.conv .inp{width:100%;min-width:0}
 .conv #ca{grid-column:1/-1;font-size:22px;font-weight:700}
 .conv .ib{display:none}
+.srcbtn{display:flex;align-items:center;gap:12px;width:calc(100% - 40px);margin:12px 20px 0;padding:12px 14px;border-radius:20px;border:1px solid var(--glb);background:var(--gl);box-shadow:var(--gls);color:var(--ink);text-align:left;font:inherit}
+.srcbtn .mid{flex:1;min-width:0}.srcbtn small{display:block;color:var(--mut);font-size:13px}.srcbtn b{display:block;font-size:16px}
+.srcl .row{display:flex;align-items:center;gap:12px;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit}.srcl .row .mid{flex:1;min-width:0}.srcl .row b{display:block;font-size:15.5px}.srcl .row small{color:var(--mut);font-size:13px}
 .rmore summary{margin:18px 20px 6px;color:var(--gt);font-weight:700;cursor:pointer}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 
@@ -543,6 +546,22 @@ byMethod:['Cash and online','Наличные и онлайн','Накталай
 repStock:['Stock report','Отчёт по товарам','Товарлар боюнча отчет','Товарлар бўйича ҳисобот','Stok raporu',"Тауарлар бойынша есеп","Ҳисобот аз рӯи молҳо","Mallar üzrə hesabat","Harytlar boýunça hasabat"],
 repSummary:['Business report','Отчёт по бизнесу','Бизнес боюнча отчет','Бизнес бўйича ҳисобот','İşletme raporu',"Бизнес бойынша есеп","Ҳисоботи тиҷорат","Biznes hesabatı","Iş boýunça hasabat"],
 overview:['Overview','Общая картина','Жалпы көрүнүш','Умумий ҳолат','Genel bakış',"Жалпы көрініс","Манзараи умумӣ","Ümumi baxış","Umumy syn"],
+rateSource:['Rate source','Источник курса','Курс булагы','Курс манбаи','Kur kaynağı',"Бағам көзі","Манбаи қурб","Məzənnə mənbəyi","Hümmet çeşmesi"],
+marketRate:['Market rate, updated daily','Рыночный курс, обновляется ежедневно','Рыноктук курс, күн сайын жаңыланат','Бозор курси, ҳар куни янгиланади','Piyasa kuru, her gün güncellenir',"Нарықтық бағам, күн сайын жаңарады","Қурби бозорӣ, ҳар рӯз нав мешавад","Bazar məzənnəsi, hər gün yenilənir","Bazar hümmeti, her gün täzelenýär"],
+srcNote:['Each national bank gives rates in its own currency. Choose the one you work with.','Каждый нацбанк даёт курсы в своей валюте. Выберите тот, с которым работаете.','Ар бир улуттук банк курсту өз валютасында берет. Иштеген банкыңызды тандаңыз.','Ҳар бир миллий банк курсни ўз валютасида беради. Ишлайдиганингизни танланг.','Her ulusal banka kurları kendi para biriminde verir. Çalıştığınızı seçin.',"Әр ұлттық банк бағамды өз валютасында береді. Жұмыс істейтініңізді таңдаңыз.","Ҳар бонки миллӣ қурбро бо асъори худ медиҳад. Бонки кориатонро интихоб кунед.","Hər milli bank məzənnəni öz valyutasında verir. İşlədiyinizi seçin.","Her milli bank hümmeti öz walýutasynda berýär. Işleýäniňizi saýlaň."],
+marketNote:['Market rates change during the day; banks and exchange offices use their own rates.','Рыночные курсы меняются в течение дня; банки и обменники используют свои курсы.','Рыноктук курстар күн ичинде өзгөрөт; банктар жана алмашуу жайлары өз курсун колдонот.','Бозор курслари кун давомида ўзгаради; банклар ва айирбошлаш шохобчалари ўз курсини қўллайди.','Piyasa kurları gün içinde değişir; bankalar ve döviz büroları kendi kurlarını kullanır.',"Нарықтық бағамдар күн ішінде өзгереді; банктер мен айырбастау орындары өз бағамын қолданады.","Қурбҳои бозорӣ дар давоми рӯз тағйир меёбанд; бонкҳо ва нуқтаҳои мубодила қурби худро истифода мебаранд.","Bazar məzənnələri gün ərzində dəyişir; banklar və mübadilə məntəqələri öz məzənnələrini tətbiq edir.","Bazar hümmetleri gün dowamynda üýtgeýär; banklar we çalyşyk nokatlary öz hümmetini ulanýar."],
+fedNote:['Published once a week for about 20 major currencies (no som, tenge or rouble). For other currencies choose GGL.','Публикуется раз в неделю для ~20 основных валют (без сома, тенге и рубля). Для других валют выберите GGL.','Жумасына бир жолу ~20 негизги валюта үчүн жарыяланат (сом, теңге, рубль жок). Башка валюталар үчүн GGL тандаңыз.','Ҳафтада бир марта ~20 асосий валюта учун эълон қилинади (сўм, тенге, рубль йўқ). Бошқа валюталар учун GGL ни танланг.','Haftada bir kez ~20 ana para birimi için yayımlanır (som, tenge, ruble yok). Diğerleri için GGL seçin.',"Аптасына бір рет ~20 негізгі валюта үшін жарияланады (сом, теңге, рубль жоқ). Басқа валюталар үшін GGL таңдаңыз.","Ҳафтае як бор барои ~20 асъори асосӣ нашр мешавад (сом, танга, рубл нест). Барои дигарон GGL-ро интихоб кунед.","Həftədə bir dəfə ~20 əsas valyuta üçün dərc olunur (som, tenge, rubl yoxdur). Digərləri üçün GGL seçin.","Hepdede bir gezek ~20 esasy walýuta üçin çap edilýär (som, teňňe, rubl ýok). Beýlekiler üçin GGL saýlaň."],
+srcOfficial:['Official rates. For reference only.','Официальные курсы. Только для справки.','Расмий курстар. Маалымат үчүн гана.','Расмий курслар. Фақат маълумот учун.','Resmi kurlar. Yalnızca bilgi amaçlıdır.',"Ресми бағамдар. Тек анықтама үшін.","Қурбҳои расмӣ. Танҳо барои маълумот.","Rəsmi məzənnələr. Yalnız məlumat üçündür.","Resmi hümmetler. Diňe maglumat üçin."],
+updating:['Updating Esep to','Обновляем Esep до','Esep жаңыланууда:','Esep янгиланмоқда:','Esep güncelleniyor:',"Esep жаңартылуда:","Esep нав мешавад:","Esep yenilənir:","Esep täzelenýär:"],
+src_nbkr:['National Bank of the Kyrgyz Republic','Национальный банк Кыргызской Республики','Кыргыз Республикасынын Улуттук банкы','Қирғиз Республикаси Миллий банки','Kırgız Cumhuriyeti Ulusal Bankası',"Қырғыз Республикасының Ұлттық банкі","Бонки миллии Ҷумҳурии Қирғизистон","Qırğız Respublikasının Milli Bankı","Gyrgyz Respublikasynyň Milli banky"],
+src_cbr:['Central Bank of Russia','Центральный банк России','Россиянын Борбордук банкы','Россия Марказий банки','Rusya Merkez Bankası',"Ресей Орталық банкі","Бонки марказии Русия","Rusiya Mərkəzi Bankı","Russiýanyň Merkezi banky"],
+src_nbk:['National Bank of Kazakhstan','Национальный банк Казахстана','Казакстандын Улуттук банкы','Қозоғистон Миллий банки','Kazakistan Ulusal Bankası',"Қазақстан Ұлттық банкі","Бонки миллии Қазоқистон","Qazaxıstan Milli Bankı","Gazagystanyň Milli banky"],
+src_cbu:['Central Bank of Uzbekistan','Центральный банк Узбекистана','Өзбекстандын Борбордук банкы','Ўзбекистон Марказий банки','Özbekistan Merkez Bankası',"Өзбекстан Орталық банкі","Бонки марказии Ӯзбекистон","Özbəkistan Mərkəzi Bankı","Özbegistanyň Merkezi banky"],
+src_nbt:['National Bank of Tajikistan','Национальный банк Таджикистана','Тажикстандын Улуттук банкы','Тожикистон Миллий банки','Tacikistan Ulusal Bankası',"Тәжікстан Ұлттық банкі","Бонки миллии Тоҷикистон","Tacikistan Milli Bankı","Täjigistanyň Milli banky"],
+src_cbar:['Central Bank of Azerbaijan','Центральный банк Азербайджана','Азербайжандын Борбордук банкы','Озарбайжон Марказий банки','Azerbaycan Merkez Bankası',"Әзірбайжан Орталық банкі","Бонки марказии Озарбойҷон","Azərbaycan Mərkəzi Bankı","Azerbaýjanyň Merkezi banky"],
+src_cbt:['Central Bank of Turkmenistan','Центральный банк Туркменистана','Түркмөнстандын Борбордук банкы','Туркманистон Марказий банки','Türkmenistan Merkez Bankası',"Түрікменстан Орталық банкі","Бонки марказии Туркманистон","Türkmənistan Mərkəzi Bankı","Türkmenistanyň Merkezi banky"],
+src_tcmb:['Central Bank of the Republic of Türkiye','Центральный банк Турции','Түркиянын Борбордук банкы','Туркия Марказий банки','Türkiye Cumhuriyet Merkez Bankası',"Түркия Орталық банкі","Бонки марказии Туркия","Türkiyə Mərkəzi Bankı","Türkiýäniň Merkezi banky"],
+src_fed:['US Federal Reserve','Федеральная резервная система США','АКШнын Федералдык резервдик системасы','АҚШ Федерал захира тизими','ABD Merkez Bankası (Fed)',"АҚШ Федералдық резервтік жүйесі","Низоми федералии захиравии ИМА","ABŞ Federal Ehtiyat Sistemi","ABŞ-nyň Federal ätiýaçlyk ulgamy"],
 rates:['Exchange rates','Курсы валют','Валюта курстары','Валюта курслари','Döviz kurları',"Валюта бағамдары","Қурби асъор","Valyuta məzənnələri","Walýuta hümmetleri"],
 ratesNbkr:['Official rates of the National Bank of the Kyrgyz Republic','Официальные курсы Национального банка Кыргызской Республики','Кыргыз Республикасынын Улуттук банкынын расмий курстары','Қирғиз Республикаси Миллий банкининг расмий курслари','Kırgız Cumhuriyeti Ulusal Bankası resmi kurları',"Қырғыз Республикасы Ұлттық банкінің ресми бағамдары","Қурбҳои расмии Бонки миллии Ҷумҳурии Қирғизистон","Qırğız Respublikası Milli Bankının rəsmi məzənnələri","Gyrgyz Respublikasynyň Milli bankynyň resmi hümmetleri"],
 ratesFor:['Rates for','Курсы на','Курстар','Курслар санаси','Kur tarihi',"Бағамдар күні","Қурб ба санаи","Məzənnə tarixi","Hümmet senesi"],
@@ -806,7 +825,7 @@ const avatar=(c,cls='')=>`<span class="av ${cls}">${c.photo?`<img data-mid="${mA
 
 /* ---------- icons ---------- */
 const I={
- back:'<path d="M15 5l-7 7 7 7"/>',close:'<path d="M6 6l12 12M18 6 6 18"/>',chev:'<path d="M9 5l7 7-7 7"/>',down:'<path d="M6 9l6 6 6-6"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',close:'<path d="M6 6l12 12M18 6 6 18"/>',chev:'<path d="M9 5l7 7-7 7"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',down:'<path d="M6 9l6 6 6-6"/>',
  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',plus:'<path d="M12 5v14M5 12h14"/>',
  person:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.3 4-6.8 8-6.8s7.4 2.5 8 6.8"/>',addp:'<circle cx="10" cy="8" r="4"/><path d="M2.5 21c.6-4.3 3.8-6.8 7.5-6.8 1.6 0 3 .4 4.2 1.2M18 14v6M15 17h6"/>',
  contact:'<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M7.5 17.5c.8-2 2.5-3 4.5-3s3.7 1 4.5 3"/>',
@@ -1418,7 +1437,7 @@ SCR.setSync=()=>{const info=AND?JSON.parse(AND.syncInfo()):null;return{bar:bar(t
  <p class="ptxt">${t('syncHelp')}</p><p class="ptxt">${t('phoneBackup')}</p><p class="ptxt">${t('icloudNote')}</p>`:`<p class="ptxt">${HOSTED?t('syncLocal'):docRef?t('syncCloud'):t('syncLocal')}</p><p class="ptxt">${HOSTED||IOS?t('iosBackupHelp'):t('webBackupHelp')}</p><p class="ptxt">${t('syncLast')}: <b style="color:var(--ink)">${S.lastBackup?fdate(S.lastBackup):t('never')}</b></p>`)+
  `<div class="sec">${t('backup')}</div><div class="kv"><button class="btn ghost" data-act="export">${ic('dl',20)} ${t('exportData')}</button>${AND?`<button class="btn ghost" data-act="import">${t('importData')}</button>`:`<label class="btn ghost">${t('importData')}<input type="file" id="imp" accept=".json,.zip,application/json,application/zip" hidden></label>`}</div>`,
  after:el=>{el.querySelector('#sAuto')?.addEventListener('change',e=>{AND.setSyncAuto(e.target.checked);if(e.target.checked)AND.syncNow(JSON.stringify(S),false)});el.querySelector('#imp')?.addEventListener('change',e=>{const f=e.target.files[0];if(f)importFile(f)})}}};
-SCR.about=()=>({bar:bar(t('about')),html:`<div class="pf" style="margin-top:20px"><span class="av" style="background:var(--g);color:#fff">${ic('store',40,1.8)}</span><b>Esep</b><small>1.11</small></div><p class="ptxt" style="font-size:16px;color:var(--ink)">${t('aboutText')}</p>`});
+SCR.about=()=>({bar:bar(t('about')),html:`<div class="pf" style="margin-top:20px"><span class="av" style="background:var(--g);color:#fff">${ic('store',40,1.8)}</span><b>Esep</b><small>${APP_VER}</small></div><p class="ptxt" style="font-size:16px;color:var(--ink)">${t('aboutText')}</p>`});
 
 /* backup / sync glue */
 function loadJSZip(){if(window.JSZip)return Promise.resolve(window.JSZip);try{const s=document.createElement('script');s.textContent=document.getElementById('jszip-src').textContent;document.head.appendChild(s);return window.JSZip?Promise.resolve(window.JSZip):Promise.reject(new Error('zip'))}catch(e){return Promise.reject(e)}}
@@ -1646,42 +1665,65 @@ function repSummary(){periodAsk(UI.rperiod,(p,a,z)=>{const b=B(),inR=d=>d>=a&&d<
    {h:t('iOwe'),cols:[{h:t('colName'),w:45},{h:t('phone'),w:25},{h:t('amount'),w:30,a:'r'}],rows:topG.map(x=>[x.c.name,x.c.phone||'',{t:rMoney(x.m),c:'neg'}])}]})})}
 const repBtn=k=>`<button class="repb" data-act="rep" data-v="${k}">${ic('doc',18,2)}<span>${t('report')}</span></button>`;
 
-/* ---------- exchange rates from the National Bank of the Kyrgyz Republic ---------- */
-const RATES_KEY='esep-rates',RATE_MAIN=['USD','EUR','RUB','KZT','CNY','UZS','TJS','AZN','TMT','TRY','KRW'];
+/* ---------- exchange rates: the national bank the user picks, or the GGL market rate ---------- */
+const RSRC={nbkr:{base:'KGS',site:'nbkr.kg',cc:'KG'},cbr:{base:'RUB',site:'cbr.ru',cc:'RU'},nbk:{base:'KZT',site:'nationalbank.kz',cc:'KZ'},cbu:{base:'UZS',site:'cbu.uz',cc:'UZ'},nbt:{base:'TJS',site:'nbt.tj',cc:'TJ'},
+ cbar:{base:'AZN',site:'cbar.az',cc:'AZ'},cbt:{base:'TMT',site:'cbt.tm',cc:'TM'},tcmb:{base:'TRY',site:'tcmb.gov.tr',cc:'TR'},fed:{base:'USD',site:'federalreserve.gov',cc:'US'},ggl:{base:'',site:'exchangerate-api.com',cc:''}};
+const RS_ORDER=['nbkr','cbr','nbk','cbu','nbt','cbar','cbt','tcmb','fed','ggl'],RS_LANG={ky:'nbkr',ru:'cbr',kk:'nbk',kkl:'nbk',uz:'cbu',uzl:'cbu',tg:'nbt',az:'cbar',tk:'cbt',tr:'tcmb',en:'fed'};
+const RATES_KEY='esep-rates2',RATE_MAIN=['USD','EUR','RUB','KZT','KGS','CNY','UZS','TJS','AZN','TMT','TRY','KRW','GBP'];
 const RATES_WEB=['https://raw.githubusercontent.com/Abdukahhar97/ESEP/main/rates.json','rates.json'];
-let RT=(()=>{try{return JSON.parse(localStorage.getItem(RATES_KEY))||null}catch(e){return null}})(),rtBusy=false,rtErr=false;
+let RTS=(()=>{try{const s=JSON.parse(localStorage.getItem(RATES_KEY));if(s)return s;const o=JSON.parse(localStorage.getItem('esep-rates'));return o&&o.r?{nbkr:{...o,base:'KGS'}}:{}}catch(e){return{}}})(),rtBusy=false,rtErr=false;
+const rsrc=()=>{const s=S.set&&S.set.rsrc;if(s&&RSRC[s])return s;const bc=S.biz&&B()&&B().currency,m=RS_ORDER.find(k=>RSRC[k].base&&RSRC[k].base===bc);return m||RS_LANG[S.lang]||'nbkr'};
+const RT0=()=>RTS[rsrc()]||null;
+const srcName=k=>k==='ggl'?'GGL':t('src_'+k);
 window.__net=(rid,ok,txt)=>{const p=pend[rid];delete pend[rid];if(p)p(ok?txt:null)};
 const nbkrGet=kind=>new Promise(res=>{const r='n'+(++reqN);pend[r]=res;AND.fetchNbkr(kind,r)});
 function parseNbkr(xml){const d=new DOMParser().parseFromString(xml,'text/xml'),root=d.querySelector('CurrencyRates');if(!root)return null;const out={date:root.getAttribute('Date')||'',r:{},n:{}};
  d.querySelectorAll('Currency').forEach(c=>{const code=c.getAttribute('ISOCode'),nom=parseFloat((c.querySelector('Nominal')?.textContent||'1').replace(',','.'))||1,v=parseFloat((c.querySelector('Value')?.textContent||'').replace(',','.'));if(code&&isFinite(v)&&v>0){out.r[code]=v/nom;out.n[code]=nom}});
  return Object.keys(out.r).length?out:null}
 async function loadRates(force){
- if(rtBusy)return;if(!force&&RT&&Date.now()-RT.at<3600e3)return;rtBusy=true;rtErr=false;let got=null;
- try{if(AND&&AND.fetchNbkr){const [dx,wx]=await Promise.all([nbkrGet('daily'),nbkrGet('weekly')]);const d=dx&&parseNbkr(dx),w=wx&&parseNbkr(wx);
-   if(d||w)got={date:d?d.date:'',wdate:w?w.date:'',r:{...(w?w.r:{}),...(d?d.r:{})},n:{...(w?w.n:{}),...(d?d.n:{})},daily:d?Object.keys(d.r):[]}}}catch(e){}
- if(!got){for(const u of RATES_WEB){try{const res=await fetch(u+'?t='+Math.floor(Date.now()/6e5),{cache:'no-store'});if(!res.ok)continue;const j=await res.json();if(j&&j.r&&Object.keys(j.r).length){got=j;break}}catch(e){}}}
+ const src=rsrc(),cur=RTS[src];if(rtBusy)return;if(!force&&cur&&Date.now()-cur.at<3600e3)return;rtBusy=true;rtErr=false;let got=null;
+ try{if(src==='nbkr'&&AND&&AND.fetchNbkr){const [dx,wx]=await Promise.all([nbkrGet('daily'),nbkrGet('weekly')]);const d=dx&&parseNbkr(dx),w=wx&&parseNbkr(wx);
+   if(d||w)got={base:'KGS',date:d?d.date:'',wdate:w?w.date:'',r:{...(w?w.r:{}),...(d?d.r:{})},n:{...(w?w.n:{}),...(d?d.n:{})},daily:d?Object.keys(d.r):[]}}}catch(e){}
+ if(!got&&src==='ggl'){try{const res=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'});const j=await res.json();if(j&&j.result==='success'&&j.rates){const r={};for(const k in j.rates)if(j.rates[k]>0)r[k]=1/j.rates[k];
+   got={base:'',date:new Date(j.time_last_update_unix*1000).toLocaleDateString('ru-RU'),r,n:{},daily:Object.keys(r)}}}catch(e){}}
+ if(!got){for(const u of RATES_WEB){try{const res=await fetch(u+'?t='+Math.floor(Date.now()/6e5),{cache:'no-store'});if(!res.ok)continue;const j=await res.json();
+   const s=j&&j.sources&&j.sources[src]||(src==='nbkr'&&j&&j.r?{...j,base:'KGS'}:null);if(s&&s.r&&Object.keys(s.r).length){got=s;break}}catch(e){}}}
  rtBusy=false;
- if(got){const prev=RT&&RT.r&&(RT.date!==got.date||RT.wdate!==got.wdate)?RT.r:(RT&&RT.prev)||null;RT={...got,at:Date.now(),prev};try{localStorage.setItem(RATES_KEY,JSON.stringify(RT))}catch(e){}}else rtErr=true;
+ if(got){const prev=cur&&cur.r&&(cur.date!==got.date||cur.wdate!==got.wdate)?cur.r:(cur&&cur.prev)||null;RTS[src]={...got,at:Date.now(),prev};try{localStorage.setItem(RATES_KEY,JSON.stringify(RTS))}catch(e){}}else rtErr=true;
  if(curS()&&['rates','profile'].includes(curS().name))render()}
-const curName=k=>{try{const n=new Intl.DisplayNames([LOC[S.lang]||'en'],{type:'currency'}).of(k);if(n&&n!==k)return lt(n[0].toUpperCase()+n.slice(1))}catch(e){}const c=CURS.find(x=>x[0]===k);return c?lt(c[3][lix()]||c[3][0]):k};
+const curName=k=>{try{const n=new Intl.DisplayNames([LOC[S.lang]||'en'],{type:'currency'}).of(k);if(n&&n!==k)return lt(kyrg(n[0].toUpperCase()+n.slice(1)))}catch(e){}const c=CURS.find(x=>x[0]===k);return c?lt(c[3][lix()]||c[3][0]):k};
 const rateNum=v=>new Intl.NumberFormat(S.lang==='en'?'en-US':S.lang==='tr'?'tr-TR':'ru-RU',{minimumFractionDigits:v<1?4:2,maximumFractionDigits:v<1?6:4}).format(v);
-const kgsPer=k=>k==='KGS'?1:RT&&RT.r?RT.r[k]:undefined;
-const rateHint=()=>RT&&RT.r&&RT.r.USD?'1 $ = '+rateNum(RT.r.USD)+' '+curSym('KGS'):t('ratesNbkr');
-SCR.rates=(p,s)=>{const st=s.st||(s.st={amt:'100',from:'USD',to:'KGS'});if(!s.asked){s.asked=1;setTimeout(()=>loadRates(false),50)}
- const has=RT&&RT.r&&Object.keys(RT.r).length,codes=has?Object.keys(RT.r):[],main=RATE_MAIN.filter(k=>codes.includes(k)),other=codes.filter(k=>!RATE_MAIN.includes(k)).sort();
- const conv=()=>{const a=parseAmt(st.amt),f=kgsPer(st.from),z=kgsPer(st.to);return isFinite(a)&&f&&z?a*f/z:NaN};
- const opts=['KGS',...main,...other].map(k=>[k,k+' · '+curName(k)]);
- const row=k=>{const v=RT.r[k],n=(RT.n&&RT.n[k])||1,pv=RT.prev&&RT.prev[k],dlt=pv?v-pv:0,up=dlt>1e-9,dn=dlt<-1e-9;
-  return `<div class="rrow"><span class="rc">${esc(k)}</span><span class="mid"><b>${esc(curName(k))}</b><small>${n>1?n+' '+esc(k)+' = '+rateNum(v*n)+' '+esc(curSym('KGS'))+' · ':''}${RT.daily&&RT.daily.includes(k)?t('daily'):t('weekly')}</small></span><span class="amt num">${rateNum(v)}<small class="${up?'pos':dn?'neg':'mut'}">${up?'▲ +'+rateNum(dlt):dn?'▼ '+rateNum(dlt):'—'}</small></span></div>`};
+/* value of 1 unit of k, in the source's own base (GGL: in US dollars) */
+const per1=(R,k)=>!R?undefined:k===(R.base||'USD')?1:R.r?R.r[k]:undefined;
+const viewBase=R=>R&&R.base?R.base:(R&&R.r&&R.r[B().currency]?B().currency:'USD');
+const inView=(R,k)=>{const a=per1(R,k),z=per1(R,viewBase(R));return a&&z?a/z:undefined};
+const rateHint=()=>{const R=RT0(),vb=viewBase(R),k=vb==='USD'?'EUR':'USD',v=inView(R,k);return srcName(rsrc())+(v?' · 1 '+curSym(k)+' = '+rateNum(v)+' '+curSym(vb):'')};
+function pickSource(){const cur=rsrc();
+ sheet(`<h2>${t('rateSource')}</h2><div class="list srcl">${RS_ORDER.map(k=>`<button type="button" class="row" data-src="${k}" style="width:100%;text-align:left"><span class="rc" style="width:44px;height:44px;font-size:12px">${k==='ggl'?'GGL':esc(RSRC[k].base)}</span><span class="mid"><b>${esc(srcName(k))}</b><small>${k==='ggl'?t('marketRate'):esc(regionName(RSRC[k].cc))+' · '+esc(RSRC[k].site)}</small></span>${k===cur?`<span class="badge">${ic('check',16,2.4)}</span>`:''}</button>`).join('')}</div><p class="note">${t('srcNote')}</p><div class="acts"><button type="button" class="btn ghost" data-close>${t('cancel')}</button></div>`,null,
+ f=>f.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{S.set.rsrc=b.dataset.src;save();close();render();loadRates(false)}))}
+const kyrg=s=>String(s).replace(/Киргизи[яи]/g,'Кыргызстан').replace(/[Кк]иргизск/g,m=>(m[0]==='К'?'К':'к')+'ыргызск');
+const regionName=cc=>{try{return kyrg(new Intl.DisplayNames([LOC[S.lang]||'en'],{type:'region'}).of(cc))}catch(e){return cc}};
+SCR.rates=(p,s)=>{const src=rsrc(),R=RT0(),vb=viewBase(R);if(s.src!==src){s.src=src;s.asked=0;s.st=null}if(!s.asked){s.asked=1;setTimeout(()=>loadRates(false),50)}
+ const has=R&&R.r&&Object.keys(R.r).length;if(has&&!s.st)s.st={amt:s.amt||'100',from:vb==='USD'?'EUR':'USD',to:vb};const st=s.st||{amt:'100',from:'USD',to:vb};const codes=has?[...new Set([...(R.base?[R.base]:[]),...Object.keys(R.r)])]:[],main=RATE_MAIN.filter(k=>codes.includes(k)&&k!==vb),other=codes.filter(k=>!RATE_MAIN.includes(k)&&k!==vb).sort();
+ const conv=()=>{const a=parseAmt(st.amt),f=per1(R,st.from),z=per1(R,st.to);return isFinite(a)&&f&&z?a*f/z:NaN};
+ const opts=[vb,...main,...other].map(k=>[k,k+' · '+curName(k)]);if(!opts.some(o=>o[0]===st.from))st.from=opts[1]?opts[1][0]:vb;if(!opts.some(o=>o[0]===st.to))st.to=vb;
+ const row=k=>{const v=inView(R,k),n=(R.n&&R.n[k])||1,pp=k2=>R.prev?(k2===(R.base||'USD')?1:R.prev[k2]):undefined,pv=pp(k)&&pp(vb)?pp(k)/pp(vb):undefined,dlt=pv&&v?v-pv:0,up=dlt>1e-9,dn=dlt<-1e-9;
+  return `<div class="rrow"><span class="rc">${esc(k)}</span><span class="mid"><b>${esc(curName(k))}</b><small>${n>1?n+' '+esc(k)+' = '+rateNum(v*n)+' '+esc(curSym(vb))+' · ':''}${R.daily&&!R.daily.includes(k)?t('weekly'):src==='fed'?t('weekly'):t('daily')}</small></span><span class="amt num">${rateNum(v)}<small class="${up?'pos':dn?'neg':'mut'}">${up?'▲ +'+rateNum(dlt):dn?'▼ '+rateNum(dlt):'—'}</small></span></div>`};
  return{bar:bar(t('rates'),false,`<button class="ib" data-act="ratesRefresh" aria-label="${t('refresh')}">${ic('sync',22)}</button>`),
- html:`<div class="h2">${t('rates')}</div><p class="ptxt" style="margin-top:-4px">${t('ratesNbkr')}</p>
+ html:`<div class="h2">${t('rates')}</div>
  ${has?`<div class="convbox"><span>${t('converter')}</span><div class="conv"><input class="inp num" id="ca" inputmode="decimal" value="${esc(st.amt)}" aria-label="${t('amount')}"><select class="sel" id="cf">${opts.map(o=>`<option value="${o[0]}"${o[0]===st.from?' selected':''}>${esc(o[1])}</option>`).join('')}</select><button type="button" class="ib" data-act="ratesSwap" aria-label="⇅">⇅</button><select class="sel" id="ct">${opts.map(o=>`<option value="${o[0]}"${o[0]===st.to?' selected':''}>${esc(o[1])}</option>`).join('')}</select></div><b class="num" id="cr">${isFinite(conv())?esc(fmtRaw(st.to,Math.round(conv()*100)/100)):'—'}</b></div>`:''}
- <p class="ptxt">${rtBusy&&!has?t('loading'):''}${rtErr?`<span class="badge warn">${has?t('offlineRates'):t('noRates')}</span>`:''}${has?`${t('ratesFor')} <b style="color:var(--ink)">${esc(RT.date||RT.wdate)}</b>${RT.wdate&&RT.wdate!==RT.date?' · '+t('weekly')+' '+esc(RT.wdate):''}<br>${t('updatedAt')}: ${new Date(RT.at).toLocaleString(LOC[S.lang])}`:''}</p>
- ${has?`<div class="sec">${t('perOne')} (${esc(curSym('KGS'))})</div><div class="list">${main.map(row).join('')}</div>${other.length?`<details class="rmore"><summary>${t('otherCur')} (${other.length})</summary><div class="list">${other.map(row).join('')}</div></details>`:''}`:`<div class="empty">${emptyPic}${rtBusy?t('loading'):t('noRates')}</div>`}
- <p class="ptxt">${t('ratesSrc')}</p>`,
+ <button type="button" class="srcbtn" data-act="ratesSrc"><span class="rc" style="width:44px;height:44px;font-size:12px">${src==='ggl'?'GGL':esc(RSRC[src].base)}</span><span class="mid"><small>${t('rateSource')}</small><b>${esc(srcName(src))}</b></span>${ic('chev',20)}</button>
+ <p class="ptxt">${rtBusy&&!has?t('loading'):''}${rtErr?`<span class="badge warn">${has?t('offlineRates'):t('noRates')}</span>`:''}${has?`${t('ratesFor')} <b style="color:var(--ink)">${esc(R.date||R.wdate||'')}</b>${R.wdate&&R.wdate!==R.date?' · '+t('weekly')+' '+esc(R.wdate):''}<br>${t('updatedAt')}: ${new Date(R.at).toLocaleString(LOC[S.lang])}`:''}</p>
+ ${has?`<div class="sec">${t('perOne')} (${esc(curSym(vb))})</div><div class="list">${main.map(row).join('')}</div>${other.length?`<details class="rmore"><summary>${t('otherCur')} (${other.length})</summary><div class="list">${other.map(row).join('')}</div></details>`:''}`:`<div class="empty">${emptyPic}${rtBusy?t('loading'):t('noRates')}</div>`}
+ <p class="ptxt">${src==='ggl'?`GGL: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>. ${t('marketNote')}`:t('src_'+src)+' · '+esc(RSRC[src].site)+'. '+(src==='fed'?t('fedNote'):t('srcOfficial'))}</p>`,
  after:el=>{const upd=()=>{const r=conv(),o=el.querySelector('#cr');if(o)o.textContent=isFinite(r)?fmtRaw(st.to,Math.round(r*100)/100):'—'};
-  el.querySelector('#ca')?.addEventListener('input',e=>{st.amt=e.target.value;upd()});el.querySelector('#cf')?.addEventListener('change',e=>{st.from=e.target.value;upd()});el.querySelector('#ct')?.addEventListener('change',e=>{st.to=e.target.value;upd()})}}};
+  el.querySelector('#ca')?.addEventListener('input',e=>{st.amt=s.amt=e.target.value;upd()});el.querySelector('#cf')?.addEventListener('change',e=>{st.from=e.target.value;upd()});el.querySelector('#ct')?.addEventListener('change',e=>{st.to=e.target.value;upd()})}}};
 
+/* ---------- the iPhone home-screen app updates itself when a new version is published ---------- */
+const APP_VER='1.12';
+async function checkUpdate(){if(!HOSTED||location.protocol!=='https:')return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+ if(j&&j.v&&j.v!==APP_VER){if(document.getElementById('sh')||document.querySelector('.repv')||(curS()&&!TABS.includes(curS().name)))return;toast(t('updating')+' '+j.v);setTimeout(()=>location.reload(),900)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,2500);
 /* ---------- hide add buttons while the list is scrolling ---------- */
 {let st=0,ut=0,ly=scrollY,hid=false;const u=()=>ut=Date.now();addEventListener('touchmove',u,{passive:true});addEventListener('wheel',u,{passive:true});
 const set=v=>{if(v!==hid){hid=v;document.body.classList.toggle('scrolling',v)}};
@@ -1778,6 +1820,7 @@ document.addEventListener('click',async ev=>{
   case 'rep':({customers:repCustomers,debts:repDebts,cashbook:repCash,stock:repStock,reports:repSummary}[v]||repSummary)();break;
   case 'repCust':repCustomer(b.customers.find(c=>c.id===id));break;
   case 'ratesRefresh':loadRates(true);render();break;
+  case 'ratesSrc':pickSource();break;
   case 'ratesSwap':{const s=curS().st;if(s){[s.from,s.to]=[s.to,s.from];render()}break}
   case 'clearAll':eraseAll();break;
  }
